@@ -1,0 +1,26 @@
+# Tests that pin how much heap kasane uses. Not a member of the workspace of kasane: counting allocations needs a global
+# allocator, which is unsafe code, and that workspace forbids it.
+[workspace]
+
+[package]
+name = "kasane-memory"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Tests of the heap use of kasane"
+autobins = false
+autoexamples = false
+autobenches = false
+
+[dev-dependencies]
+kasane = { path = "../crates/kasane" }
+
+[lints.clippy]
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+pedantic = { level = "warn", priority = -1 }
+
+[lib]
+path = "lib.rs"

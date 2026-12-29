@@ -1,0 +1,37 @@
+# cargo-deny: licenses, sources, bans and advisories of the dependencies
+# (run by .github/workflows/dependencies.yml).
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# Permissive licenses only, so that the users of the library keep the choice of its two licenses. A new one needs a deliberate
+# entry here. cargo-deny does not look at the licenses of dev-dependencies (`include-dev` is off).
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+# Not ignored: the crates of this workspace have publish = false, and ignoring unpublished crates would skip their licenses.
+ignore = false
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
