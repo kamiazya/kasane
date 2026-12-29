@@ -3,7 +3,7 @@
 Colour calculations in Rust, with some of them also in WGSL for shaders. With it you can:
 
 - make a colour lighter, darker or stronger and keep its hue (OKLCH), and still get a colour that the screen can show;
-- calculate the contrast ratio of WCAG 2.2 between a text and its background;
+- calculate the contrast ratio of WCAG 2.2 between a text and its background, also the worst one on a gradient or a picture;
 - find the main hues of a picture;
 - use OKLab, luminance and the curve of sRGB in a shader, and know how near the result is to the one in Rust.
 

@@ -41,6 +41,13 @@ A hue is an angle, not a colour of its own:
    bins with a colour by falling sum of the chroma (equal sums by rising hue), leaving out each nearer than a given number
    of bins to one taken before it. The mean chroma and the share of a main hue are those of its bin and of the bins up to a
    given number away, each bin once. The share is of all colours, also those that do not count.
+8. **A translucent colour over an opaque one**, in the encoded values: each channel is `top alpha + under (1 - alpha)`, a half
+   rounded up. The alpha is clamped to 0 to 1.
+9. **Worst contrast on a background of many colours**: the contrast of a luminance with the nearer end of the range of the
+   background, and 1 within the range. For a gradient in the encoded values the range is wide enough for the rounding to 8
+   bits: from the lowest luminance on the way (60 steps of a ternary search) with every channel half a step lower, to that of
+   the lighter end with every channel half a step higher, and no further than the darkest and the lightest colour that the
+   channels of the two ends can make.
 
 What an application does with the colours (limits for grey, roles, themes, which hue to use) is not part of this.
 
@@ -55,6 +62,8 @@ No input is an error.
 | OKLCH to a packed colour, chroma or hue NaN or infinite | The grey of the lightness |
 | Linear to a packed colour | Component by component: NaN is 0, an infinity is clamped |
 | In gamut? | No, if a component is NaN or infinite |
+| A translucent colour, alpha NaN | The colour below |
+| Worst contrast, luminance of the front NaN | 1 |
 | Contrast, one luminance NaN | 1, the lowest contrast. NaN if both are |
 | Hues of a picture | A colour with a NaN, an infinite lightness or an infinite hue counts only in the number of all colours. An infinite chroma counts, and the mean chroma is infinite |
 | OKLCH to OKLab or linear, hue NaN or infinite | With a chroma of 0, the grey of the lightness. Else `a` and `b`, or the linear colour, are NaN |
@@ -111,4 +120,5 @@ The vectors come from the Rust, so they show that implementations agree, not tha
 `tests/independent.rs` checks the formulas against values that do not come from this code: the weights of the luminance,
 calculated from the primaries of Rec. 709 and the white D65; the published digits of OKLab, and that a grey has the cube root
 of its luminance as its lightness; the contrasts that WCAG names; and hues of pictures counted by hand.
+`tests/wcag22.rs` does so for the worst contrast, with values by hand and with the pixels of random gradients.
 `tests/properties.rs` tries what holds for every input, such as the way there and back, on random ones.
