@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every check of this repository. Steps: cpu (formatting, clippy, tests in the release and debug profiles, the crate with each
-# feature alone, the documentation, the benchmarks run once, and the heap-use tests in memory/), gpu (the WGSL on Mesa
+# feature alone, the tests of each public crate without features, the documentation, the benchmarks run once, and the heap-use tests in memory/), gpu (the WGSL on Mesa
 # lavapipe against the Rust), neg-cpu and neg-gpu (negative controls: the same tests must fail on wrong formulas,
 # negative-controls.sh).
 #
@@ -21,6 +21,11 @@ cpu() {
     cargo clippy --locked --release --workspace --all-features --all-targets -- -D warnings
     cargo clippy --locked --release -p kasane --all-targets -- -D warnings
     cargo test --locked --release --workspace --all-features --exclude kasane-gpu-check
+    # Without features too, which is what a user gets who turns none on. One crate at a time: in one run, the
+    # dev-dependencies of one crate would turn on features of another
+    for p in $(awk '$1 == "public" { print $2 }' public-crates.txt); do
+        cargo test --locked --release -p "$p" --no-default-features
+    done
     # The debug profile too: the results must not depend on optimization
     cargo test --locked --workspace --all-features --exclude kasane-gpu-check
     cargo doc --locked --no-deps --workspace --all-features
