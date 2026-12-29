@@ -9,11 +9,11 @@ kasane = { git = "https://github.com/kamiazya/kasane", rev = "<commit>" }
 ```
 
 It is not on crates.io: the crate of that name there is another project. Replace `<commit>` with the full hash of a commit of
-`main`.
+`main`. It needs Rust 1.97.1 or later.
 
 ## Examples
 
-### A lighter colour of the same hue, and whether text can be read on it
+### A lighter colour of the same hue, and its contrast with white text
 
 ```rust
 use kasane::{Srgb8, f64::{LinearRgb, Oklch}};
@@ -24,6 +24,7 @@ let white = Srgb8 { r: 255, g: 255, b: 255 };
 // The chroma is lowered if the screen cannot show it
 let light = Oklch { l: 0.8, ..Oklch::from(navy) }.to_srgb8();
 
+// WCAG 2.2, level AA: at least 4.5 for ordinary text, and 3 for large text
 let contrast = |a, b| LinearRgb::from(a).luminance().contrast_ratio(LinearRgb::from(b).luminance());
 assert!(contrast(navy, white) > 4.5);
 assert!(contrast(light, white) < 3.0);
