@@ -27,7 +27,7 @@ divan = { package = "codspeed-divan-compat", version = "6.2.0" }
 proptest = "1.11"
 # Link the WESL module and validate the shaders (tests/shaders.rs)
 wesl = { version = "0.6.0", default-features = false }
-naga = { version = "30", features = ["wgsl-in"] }
+naga = { version = "31", features = ["wgsl-in"] }
 
 [[test]]
 name = "shaders"

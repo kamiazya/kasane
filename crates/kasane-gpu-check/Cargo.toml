@@ -11,7 +11,7 @@ description = "Not a library: runs the WGSL of kasane on a GPU (wgpu, Vulkan) an
 # The library has no GPU dependency; only this test package has.
 [dev-dependencies]
 kasane = { path = "../kasane" }
-wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "vulkan", "wgsl"] }
+wgpu = { version = "=31.0.1", default-features = false, features = ["std", "vulkan", "wgsl"] }
 pollster = "=1.0.3"
 
 [lints]
