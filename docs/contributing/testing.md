@@ -10,6 +10,8 @@
   tested.
 - **The heap** (`memory/`): how much the main hues of a picture allocate, exactly.
 
+CI runs all of this on x86-64 Linux, and the CPU tests in release also on ARM Linux.
+
 The two `neg-` steps check the tests themselves: `negative-controls.sh` makes small wrong changes to the formulas, each in a
 copy, and requires the named tests to fail. When you add a formula, add such a line.
 

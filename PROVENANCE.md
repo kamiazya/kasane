@@ -2,6 +2,7 @@
 
 kasane began as the crate `koukan-color` of [koukan](https://github.com/kamiazya/koukan), a library for natural phenomena and
 painting. Colour is a subject of its own and others need it too, so it moved to this repository, and koukan is to depend on it.
+Users of `koukan-color` have [a guide](docs/how-to-guides/move-from-koukan-color.md).
 
 | | |
 |---|---|
