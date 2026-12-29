@@ -30,7 +30,7 @@ others keep their license: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 | `crates/kasane/README.md`, `crates/kasane/SPEC.md` | The same paths in `crates/koukan-color/` | The name, and what was about koukan |
 | `crates/kasane-gpu-check/` | `crates/koukan-gpu-check/` | The tests of colour only; the colours outside the gamut are compared with the `f64` instead of `koukan-art` |
 | `memory/` | `memory/` | The same counting allocator, on the hues of a picture |
-| `check.sh`, `negative-controls.sh`, `deny.toml`, `rustfmt.toml`, `.githooks/`, `.github/`, `SECURITY.md` | The same paths | What concerns colour, and new controls for new tests |
+| `check.sh`, `negative-controls.sh`, `deny.toml`, `rustfmt.toml`, `.githooks/`, `.github/`, `AGENTS.md`, `SECURITY.md` | The same paths | What concerns colour, and new controls for new tests |
 | `crates/kasane/tests/properties.rs`, `PROVENANCE.md`, `docs/` | | New (`docs/` with a part of the README of `koukan-color`) |
 
 No formula and no constant changed, so no value does: `vectors/color.txt` is the same file, and the hash over the bits of OKLab

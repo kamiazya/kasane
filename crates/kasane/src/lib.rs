@@ -34,6 +34,7 @@
 /// Runs the Rust examples of the documents as tests, so that the text and the API stay in step.
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
+#[doc = include_str!("../../../README.md")]
 #[doc = include_str!("../../../docs/how-to-guides/move-from-koukan-color.md")]
 struct DocumentDoctests;
 
