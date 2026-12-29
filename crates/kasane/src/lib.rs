@@ -102,6 +102,7 @@ macro_rules! precision {
         $(#[$meta])*
         pub mod $module {
             use crate::Srgb8;
+            use std::sync::LazyLock;
 
             /// Linear red, green and blue: 0 to 1 within the gamut of the screen, and defined outside it.
             #[derive(Clone, Copy, Debug, PartialEq)]
@@ -217,7 +218,16 @@ macro_rules! precision {
 
             impl From<Srgb8> for LinearRgb {
                 fn from(v: Srgb8) -> Self {
-                    let [r, g, b] = [v.r, v.g, v.b].map(|v| srgb_to_linear($module::from(v) / 255.0));
+                    // The 256 values of a channel, computed at the first use: the same bits as computing each one
+                    static STEPS: LazyLock<[$module; 256]> = LazyLock::new(|| {
+                        let mut steps = [0.0; 256];
+                        for (v, step) in (0..=u8::MAX).zip(&mut steps) {
+                            *step = srgb_to_linear($module::from(v) / 255.0);
+                        }
+                        steps
+                    });
+                    let steps = &*STEPS;
+                    let [r, g, b] = [v.r, v.g, v.b].map(|v| steps[usize::from(v)]);
                     Self { r, g, b }
                 }
             }
