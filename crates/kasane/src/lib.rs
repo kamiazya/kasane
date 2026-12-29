@@ -19,6 +19,7 @@
 //! |---|---|
 //! | [`mod@f32`], [`mod@f64`] | The same types in both precisions: linear sRGB, `OKLab` and its distance, `OKLCH`, gamut mapping, luminance, contrast |
 //! | [`hue`] | The hues of a picture: a histogram, and the main hues far enough apart |
+//! | [`wcag22`] | The limits of WCAG 2.2, and the worst contrast on a background of many colours |
 //! | [`wgsl`] | Functions for shaders: `OKLab` both ways, luminance, the curve of sRGB |
 //!
 //! Choose [`mod@f64`] for a palette, and [`mod@f32`] for many pixels or to follow a shader. A hue is a
@@ -39,6 +40,7 @@
 struct DocumentDoctests;
 
 pub mod hue;
+pub mod wcag22;
 pub mod wgsl;
 
 /// The functions of [`wgsl`] as a WESL package. The build.rs of the caller adds `kasane::kasane::PACKAGE` to its
@@ -93,6 +95,22 @@ impl Srgb8 {
     #[must_use]
     pub const fn to_argb(self) -> u32 {
         u32::from_be_bytes([0xff, self.r, self.g, self.b])
+    }
+
+    /// This colour with the opacity `alpha` (0 to 1, clamped; NaN is 0) over an opaque one, mixed in the encoded values as
+    /// browsers and most toolkits do, not in linear light. A half is rounded up.
+    ///
+    /// The result is rounded, so it cannot be an end of [`wcag22::LuminanceRange::of_srgb_gradient`].
+    #[must_use]
+    pub fn over_encoded(self, alpha: f64, under: Self) -> Self {
+        let alpha = if alpha.is_nan() { 0.0 } else { alpha.clamp(0.0, 1.0) };
+        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "0 to 255.5")]
+        let mix = |top: u8, under: u8| (f64::from(top) * alpha + f64::from(under) * (1.0 - alpha) + 0.5).floor() as u8;
+        Self {
+            r: mix(self.r, under.r),
+            g: mix(self.g, under.g),
+            b: mix(self.b, under.b),
+        }
     }
 }
 

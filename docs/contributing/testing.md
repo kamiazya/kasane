@@ -4,7 +4,8 @@
 
 - **Values that do not come from this code**: the primaries of Rec. 709, the published digits of OKLab, the contrasts that WCAG
   names, and pictures counted by hand. OKLab is not yet compared with matrices from a second source here.
-- **Properties** on random inputs: the way there and back, a gamut that holds, a luminance that rises, any number at all.
+- **Properties** on random inputs: the way there and back, a gamut that holds, a luminance that rises, any number at all, and
+  the range of a gradient against 2,049 pixels drawn from it.
 - **Values recorded from the code itself** (`crates/kasane/vectors/color.txt`): they show that a value changed, not that it is right.
 - **The GPU against the CPU**, within the largest differences measured on Mesa lavapipe, a GPU in software. No other GPU is
   tested.

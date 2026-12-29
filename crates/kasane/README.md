@@ -30,6 +30,24 @@ assert!(contrast(navy, white) > 4.5);
 assert!(contrast(light, white) < 3.0);
 ```
 
+### Text on a gradient or a picture
+
+```rust
+use kasane::{Srgb8, f64::LinearRgb, wcag22::{LuminanceRange, TEXT_AA}};
+
+let [red, green, black] = [0xff_0000, 0x00_ff00, 0].map(Srgb8::from_argb);
+let text = LinearRgb::from(black).luminance();
+
+// Black passes on both ends of the gradient, but not in its darker middle
+let ends = LuminanceRange::of_colors([red, green]).unwrap(); // None without a colour
+assert!(ends.worst_contrast(text) >= TEXT_AA);
+assert!(LuminanceRange::of_srgb_gradient(red, green).worst_contrast(text) < TEXT_AA);
+```
+
+For a picture, give `of_colors` the pixels behind the text. The text must have one opaque colour, and the gradient two opaque
+ends that were not rounded before; the documentation of `wcag22` says what to do otherwise. Below the limit the text can
+still pass, if the worst place is not behind a letter. Passing means meeting WCAG, not that everyone can read the text.
+
 ### The main hues of a picture
 
 ```rust
