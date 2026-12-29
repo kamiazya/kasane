@@ -10,7 +10,7 @@
 //! let [red, green, black] = [0xff_0000, 0x00_ff00, 0].map(Srgb8::from_argb);
 //! let text = LinearRgb::from(black).luminance();
 //!
-//! // Black is easy to read on both ends of the gradient, but not in its darker middle
+//! // Black passes on both ends of the gradient, but not in its darker middle
 //! assert!(LuminanceRange::of_colors([red, green]).unwrap().worst_contrast(text) >= TEXT_AA);
 //! assert!(LuminanceRange::of_srgb_gradient(red, green).worst_contrast(text) < TEXT_AA);
 //! ```
