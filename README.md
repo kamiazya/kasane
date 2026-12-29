@@ -1,7 +1,11 @@
 # kasane
 
-Colour science in Rust for the CPU and WGSL for the GPU. Now it has sRGB, OKLab and OKLCH, gamut mapping, relative luminance and
-contrast, and the main hues of a picture; and for shaders the same OKLab, luminance and curve of sRGB.
+Colour calculations in Rust, and the same ones for shaders in WGSL. With it you can:
+
+- make a colour lighter, darker or stronger and keep its hue (OKLCH), and still get a colour that the screen can show;
+- calculate the contrast ratio of WCAG 2.2 between a text and its background;
+- find the main hues of a picture;
+- use OKLab, luminance and the curve of sRGB in a shader, and know how near the result is to the one in Rust.
 
 ```rust
 use kasane::{Srgb8, f64::{LinearRgb, Oklch}};
@@ -9,17 +13,17 @@ use kasane::{Srgb8, f64::{LinearRgb, Oklch}};
 let navy = Srgb8::from_argb(0xff1f_3a5f);
 // Lighter, with the same hue; the chroma is lowered if the screen cannot show it
 let light = Oklch { l: 0.8, ..Oklch::from(navy) }.to_srgb8();
-// Can text be read on it?
+// WCAG 2.2 asks for at least 4.5 between ordinary text and its background (level AA)
 let contrast = LinearRgb::from(navy).luminance().contrast_ratio(LinearRgb::from(light).luminance());
 assert!(contrast > 4.5);
 ```
 
-The API is young and can still change; a commit does not. The name is a working name.
+The API is young and can still change, so depend on a fixed commit. The name can change too.
 
 ## Use it
 
-kasane is not on crates.io (the crate of that name there is another project). Depend on a commit of this repository, with its
-full hash:
+kasane is not on crates.io (the crate of that name there is another project). Depend on a commit of this repository. Replace
+`<commit>` with the full hash of one from the [history of `main`](https://github.com/kamiazya/kasane/commits/main):
 
 ```toml
 [dependencies]
@@ -32,31 +36,18 @@ as a WESL package, it has one small one (`wesl-core`).
 - [The crate](crates/kasane/README.md): examples, hues, `f32` or `f64`, and shaders.
 - [The calculation](crates/kasane/SPEC.md): every formula, its rounding, its tolerance, and what a NaN gives; with
   [values](crates/kasane/vectors/color.txt) for other implementations.
-- [Move from `koukan-color`](docs/how-to-guides/move-from-koukan-color.md): the crate of
-  [koukan](https://github.com/kamiazya/koukan) that kasane began as.
 - [Where the code comes from](PROVENANCE.md).
 
 ## What belongs here
 
-Calculations with colour that are not about one use. Not the models of materials and light in nature (pigments, films,
-refraction, the sky), and not the processing of images: those can use kasane, and kasane does not depend on them.
+Calculations that take colours, and give colours or a number about them. How light behaves in a material (pigments, films,
+refraction) and the processing of whole images are out of scope: a library for those can use kasane.
 
-## Tests
+## How far it is tested
 
-`bash check.sh`, or one step of it: `cpu`, `neg-cpu`, `gpu`, `neg-gpu`. What the tests compare with:
-
-- **Values that do not come from this code**: the primaries of Rec. 709, the published digits of OKLab, the contrasts that WCAG
-  names, and pictures counted by hand. OKLab is not yet compared with matrices from a second source here.
-- **Properties** on random inputs: the way there and back, a gamut that holds, a luminance that rises, any number at all.
-- **Values recorded from the code itself** (`vectors/color.txt`): they show that a value changed, not that it is right.
-- **The GPU against the CPU**, within the largest differences measured on Mesa lavapipe, a GPU in software. No other GPU is
-  tested.
-- **The heap** (`memory/`): how much the main hues of a picture allocate, exactly.
-
-The two `neg-` steps check the tests themselves: `negative-controls.sh` makes small wrong changes to the formulas, each in a
-copy, and requires the named tests to fail. When you add a formula, add such a line.
-
-`cargo bench -p kasane --bench color` measures the time on your computer.
+The formulas are tested against published values and by properties on random inputs, on x86-64 and ARM Linux. The functions for
+shaders are compared with the Rust on Mesa lavapipe, a GPU in software; **no other GPU is tested**.
+[How kasane is tested](docs/contributing/testing.md) has the details, and what is not covered.
 
 ## Contributing
 

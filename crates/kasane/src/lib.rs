@@ -8,7 +8,7 @@
 //!
 //! // Lighter, with the same hue; the chroma is lowered if the screen cannot show it
 //! let light = Oklch { l: 0.8, ..Oklch::from(navy) }.to_srgb8();
-//! // Can text be read on it?
+//! // WCAG 2.2 asks for at least 4.5 between ordinary text and its background (level AA)
 //! let contrast = LinearRgb::from(navy).luminance().contrast_ratio(LinearRgb::from(white).luminance());
 //! assert!(contrast > 4.5);
 //! // How different are two colours?
