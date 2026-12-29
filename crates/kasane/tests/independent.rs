@@ -72,6 +72,31 @@ fn the_transfer_of_srgb() {
     near(linear_to_srgb(0.0032), 1.055 * 0.0032_f64.powf(1.0 / 2.4) - 0.055);
 }
 
+/// A colour of the screen is decoded with a table, which must not change a bit.
+#[test]
+fn every_step_of_a_channel_is_decoded_as_by_the_function() {
+    for v in 0..=u8::MAX {
+        let color = Srgb8 { r: v, g: 255 - v, b: v };
+        let (double, float) = (LinearRgb::from(color), single::LinearRgb::from(color));
+        for (channel, d, f) in [
+            (color.r, double.r, float.r),
+            (color.g, double.g, float.g),
+            (color.b, double.b, float.b),
+        ] {
+            assert_eq!(
+                d.to_bits(),
+                srgb_to_linear(f64::from(channel) / 255.0).to_bits(),
+                "{channel}"
+            );
+            assert_eq!(
+                f.to_bits(),
+                single::srgb_to_linear(f32::from(channel) / 255.0).to_bits(),
+                "{channel}"
+            );
+        }
+    }
+}
+
 // Black on white is 21; the lightest greys on white with a contrast of 4.5 and of 3, which guides to WCAG name
 #[test]
 fn contrasts_of_wcag() {

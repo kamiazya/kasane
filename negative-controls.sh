@@ -15,6 +15,7 @@ C=crates/kasane/src CG=crates/kasane/shaders
 cpu_controls=(
     "screen-luma-order|$C/lib.rs|s/0.2126 \* self.r + 0.7152 \* self.g + 0.0722 \* self.b/0.2126 * self.r + (0.7152 * self.g + 0.0722 * self.b)/|kasane|independent|the_order_of_the_sum_of_the_luminance"
     "screen-decode-end|$C/lib.rs|s/v <= 0.04045/v <= 0.0406/|kasane|independent|the_transfer_of_srgb"
+    "screen-decode-table|$C/lib.rs|s/srgb_to_linear(\$module::from(v) \/ 255.0)/srgb_to_linear(\$module::from(v) * (1.0 \/ 255.0))/|kasane|independent|every_step_of_a_channel_is_decoded_as_by_the_function"
     "screen-encode-power|$C/lib.rs|s,powf(1.0 / 2.4),powf(1.0 / 2.41),|kasane|independent|the_transfer_of_srgb"
     "screen-encode-round|$C/lib.rs|s/\* 255.0 + 0.5)/* 255.0)/|kasane|vectors|a_grid_of_oklch colors_to_oklch_and_luminance oklch_to_colors"
     "screen-oklab-coef|$C/lib.rs|s/0.7936177850/0.7936277850/|kasane|independent|distances_by_hand oklab_of_greys oklab_outside_the_gamut the_digits_of_the_matrices"
