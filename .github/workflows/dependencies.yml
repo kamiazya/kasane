@@ -1,0 +1,76 @@
+name: dependencies
+
+# The licenses, sources, bans and advisories of the dependencies (cargo-deny, configured in
+# deny.toml). A separate workflow from ci.yml; it is not part of the required check `ci`.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Advisories are published independently of this repository's changes.
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Only the runs of a pull request share a group, so a new push to it cancels the run of the old commit. Every other run
+  # has a group of its own: a shared group would also replace a run still waiting, and leave a commit of main unchecked.
+  group: dependencies-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  RUST_VERSION: 1.97.1
+  CARGO_DENY_VERSION: 0.22.2
+
+jobs:
+  # The four checks are steps of one job: each takes seconds, and four jobs each spent most of their minute on the checkout
+  # and the toolchain. Each step runs even if one before it failed, so every check reports.
+  deny:
+    name: dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --no-self-update
+          rustup default "$RUST_VERSION"
+
+      - name: Cache cargo-deny
+        id: deny-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/cargo-deny
+          key: cargo-deny-${{ runner.os }}-${{ env.CARGO_DENY_VERSION }}
+
+      - name: Install cargo-deny
+        env:
+          CACHE_HIT: ${{ steps.deny-cache.outputs.cache-hit }}
+        run: |
+          if [ "$CACHE_HIT" != "true" ]; then
+            cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION" --root "$HOME/.local/cargo-deny"
+          fi
+          echo "$HOME/.local/cargo-deny/bin" >> "$GITHUB_PATH"
+
+      - run: cargo deny --version
+
+      - name: cargo deny check licenses
+        if: ${{ !cancelled() }}
+        run: cargo deny --locked check licenses
+
+      - name: cargo deny check sources
+        if: ${{ !cancelled() }}
+        run: cargo deny --locked check sources
+
+      - name: cargo deny check bans
+        if: ${{ !cancelled() }}
+        run: cargo deny --locked check bans
+
+      - name: cargo deny check advisories
+        if: ${{ !cancelled() }}
+        run: cargo deny --locked check advisories
