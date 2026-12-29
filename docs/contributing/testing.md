@@ -15,4 +15,10 @@ CI runs all of this on x86-64 Linux, and the CPU tests in release also on ARM Li
 The two `neg-` steps check the tests themselves: `negative-controls.sh` makes small wrong changes to the formulas, each in a
 copy, and requires the named tests to fail. When you add a formula, add such a line.
 
+The `cpu` step runs the tests with all features, and those of each crate of `public-crates.txt` without features, which
+is what a user gets who turns none on. On a pull request, CI also compares the crates with the base
+(`.github/scripts/compat.py`): a removed crate, feature or default feature, or a crate made `publish = false`, fails the
+check unless `public-crates.txt` has a `removed` line that says why. The api-diff report (not required) lists the public
+items that the base has without features and the head lacks: an item moved behind a new feature is one of them.
+
 `cargo bench -p kasane --bench color` measures the time on your computer.
