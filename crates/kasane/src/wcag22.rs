@@ -110,6 +110,8 @@ impl LuminanceRange {
     ///
     /// `front` is one opaque colour of the screen, so its luminance is from 0 to 1. Translucent text has another colour at
     /// each place of the background: compare the two colours of each pixel instead.
+    ///
+    /// [How this is known, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-background.md)
     #[must_use]
     pub fn worst_contrast(self, front: Luminance) -> f64 {
         if front < self.darkest {

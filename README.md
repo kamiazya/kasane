@@ -38,6 +38,8 @@ as a WESL package, it has one small one (`wesl-core`).
   [values](crates/kasane/vectors/color.txt) for other implementations.
 - [Check a luminance or a contrast ratio yourself](docs/how-to-guides/check-contrast.md): by hand, in another language, or down
   to the proofs.
+- [Check text on a gradient or a picture yourself](docs/how-to-guides/check-background.md): the worst contrast, and why the two
+  ends of a gradient are not enough.
 - [Where the code comes from](PROVENANCE.md).
 
 ## What belongs here
