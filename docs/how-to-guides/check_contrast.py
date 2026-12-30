@@ -30,10 +30,11 @@ def contrast(one, other):
 VECTORS = Path(__file__).resolve().parents[2] / "crates" / "kasane" / "vectors"
 
 
-def records(file, kind):
+def records(file, kind, count):
     rows = [line.split() for line in (VECTORS / file).read_text(encoding="utf-8").splitlines()]
     rows = [row[1:] for row in rows if row and row[0] == kind]
-    assert rows, f"no {kind} in {file}"
+    if len(rows) != count:
+        sys.exit(f"{file} has {len(rows)} lines of {kind}, not {count}")
     return rows
 
 
@@ -42,14 +43,14 @@ def of(color):
 
 
 def main():
-    tolerance = float(records("color.txt", "tolerance")[0][0])
+    tolerance = float(records("color.txt", "tolerance", 1)[0][0])
     far = {
         "linear light of a channel (from the model)": [
-            (abs(linear(int(step)) - float(want)), step) for step, want in records("reference.txt", "light")
+            (abs(linear(int(step)) - float(want)), step) for step, want in records("reference.txt", "light", 256)
         ],
-        "luminance (from the Rust)": [(abs(of(row[0]) - float(row[4])), row[0]) for row in records("color.txt", "of")],
+        "luminance (from the Rust)": [(abs(of(row[0]) - float(row[4])), row[0]) for row in records("color.txt", "of", 313)],
         "contrast (from the Rust)": [
-            (abs(contrast(of(a), of(b)) - float(want)), f"{a} {b}") for a, b, want in records("color.txt", "contrast")
+            (abs(contrast(of(a), of(b)) - float(want)), f"{a} {b}") for a, b, want in records("color.txt", "contrast", 7)
         ],
     }
     good = True
@@ -59,7 +60,7 @@ def main():
         good &= not wrong
         print(f"{name}: {len(differences)} values, largest difference {max(differences)[0]:.1e}, wrong: {wrong or 'none'}")
 
-    pairs, wrong = records("reference.txt", "contrast"), []
+    pairs, wrong = records("reference.txt", "contrast", 189), []
     for a, b, *want in pairs:
         ratio = contrast(of(a), of(b))
         got = [str(int(ratio >= limit)) for limit in (3, 4.5, 7)]

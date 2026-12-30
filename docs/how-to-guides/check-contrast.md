@@ -40,7 +40,7 @@ assert!((ratio(0x777777, 0xffffff) - 4.4781).abs() < 5e-5 && ratio(0x777777, 0xf
 
 If your own numbers differ, look for these first:
 
-- **`s ^ 2.2` for the linear light.** It is a common shortcut, up to 0.0086 away in one channel. `#767676` on white then has
+- **`s ^ 2.2` for the linear light.** It is a common shortcut, up to about 0.0085 away in one channel. `#767676` on white then has
   4.4958, and fails.
 - **The luminance of the values as they are stored**, without step 1. `#767676` on white then has 2.05.
 - **0.03928 instead of 0.04045**, as in older texts of WCAG. For 8 bits a channel it changes nothing: no `s` lies between them
@@ -53,7 +53,7 @@ If your own numbers differ, look for these first:
 | Luminance | Within 1e-9 | Within 3e-7 |
 | Contrast ratio | Within 1e-9 | No limit is given |
 | Does the ratio reach 3, 4.5 or 7? | Right for every pair | Wrong for about one pair in 17 million (3), 26 million (4.5) and 59 million (7), all within 4e-6 of the limit |
-| The ratio does not depend on the order, is at least 1, and grows when the lighter colour gets lighter or the darker one darker | Yes | Yes |
+| The ratio does not depend on the order, is at least 1, and never falls when the lighter colour gets lighter or the darker one darker | Yes | Yes |
 
 - The formulas and these limits are the contract. The last digits are not: they can change with the version, the processor and
   the way it is calculated.
@@ -64,9 +64,10 @@ How this is known:
 
 | | How |
 |---|---|
-| The formula of the ratio does not depend on the order, gives 1 to 21, and grows as the table says | **Proved** in Lean, about the formula |
+| The formula of the ratio does not depend on the order, gives 1 to 21, and never falls as the table says | **Proved** in Lean, about the formula |
 | The Rust does so too | **Tested** on random luminances |
 | The linear light of the 256 steps | A model with proved bounds gives each to 30 decimals. The Rust is **tested on all 256** |
+| The luminance and the ratio within 1e-9, in `f64` | From the 256 steps, whose errors are below 1e-15, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
 | Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has **proved** answers for the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
 | The numbers for `f32` | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
 
@@ -76,7 +77,7 @@ tests run on x86-64 and ARM Linux. No other system was tried.
 ## 4. Check another implementation
 
 [`check_contrast.py`](check_contrast.py) compares a few lines of Python with the same files that the Rust is tested with. Take
-the commit of kasane that you use:
+the commit of kasane that you use. If it is older than this guide, take `main` instead:
 
 ```sh
 git clone https://github.com/kamiazya/kasane
