@@ -122,8 +122,8 @@ let source = [OKLAB, LINEAR_TO_SRGB, "// my shader"].join("\n");
 With the feature `wesl` they are the module `kasane::color` of the WESL package
 `kasane::kasane::PACKAGE`. Only this feature has a dependency, `wesl-core`.
 
-[SPEC.md](SPEC.md) has, in one table, what each takes, what it does outside that, and how near it is to the `f64` of this
-crate.
+[SPEC.md](SPEC.md) has, in one table, what each takes, what it does outside that, and how near it was to the `f64` of this
+crate on Mesa lavapipe, a GPU in software. No other GPU was measured, and another one can differ more.
 
 ## Numbers that are not finite
 
