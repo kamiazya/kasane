@@ -6,7 +6,7 @@
   another library (ColorAide), the contrasts that WCAG names, and pictures counted by hand.
 - **A model whose answers are proved** ([formal/](../../formal/README.md)), for the contrast of WCAG. It is written in Lean and
   wrote `crates/kasane/vectors/reference.txt`, so the tests need no Lean. `bash formal/check.sh` checks the proofs and that
-  file, and does need it; CI does not run it yet.
+  file, and does need it. CI runs it when one of the two has changed; a pull request can be merged without it.
 - **Properties** on random inputs: the way there and back, a gamut that holds, a luminance that rises, any number at all, and
   the range of a gradient against all pixels that can be drawn from it.
 - **Values recorded from the code itself** (`crates/kasane/vectors/color.txt`): they show that a value changed, not that it is right.
