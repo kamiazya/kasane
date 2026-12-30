@@ -55,11 +55,12 @@ fn whether_a_pair_reaches_a_limit() {
 }
 
 /// Every pair of colours so near to a limit that `f64` could answer wrongly is in the file, where the test above compares
-/// its answer. So the answer is right for all pairs of colours.
+/// its answer. So the answer is right for all pairs of colours. This is not proved as a whole. It rests on the proved
+/// answers of the file, on this search through all colours, and on the estimate below, which was made by hand.
 ///
-/// How near that is: a luminance is off by at most the error of the light and the roundings of three weights, three products and two
-/// sums, together less than 1e-15. For a limit `t`, `lighter + 0.05 - t (darker + 0.05)` is then off by less than
-/// `(1 + t) 1e-15`, at most 8e-15, and the last steps add less than 1e-15.
+/// How near is too near: a luminance is off by at most the error of the light and the roundings of three weights, three
+/// products and two sums, together less than 1e-15. For a limit `t`, `lighter + 0.05 - t (darker + 0.05)` is then off by
+/// less than `(1 + t) 1e-15`, at most 8e-15, and the last steps add less than 1e-15.
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
 fn every_pair_near_a_limit_is_compared() {
