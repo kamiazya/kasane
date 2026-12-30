@@ -37,6 +37,7 @@
 #[doc = include_str!("../README.md")]
 #[doc = include_str!("../../../README.md")]
 #[doc = include_str!("../../../docs/how-to-guides/check-contrast.md")]
+#[doc = include_str!("../../../docs/how-to-guides/check-background.md")]
 #[doc = include_str!("../../../docs/how-to-guides/move-from-koukan-color.md")]
 struct DocumentDoctests;
 

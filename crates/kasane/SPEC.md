@@ -55,7 +55,7 @@ A hue is an angle, not a colour of its own:
    `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` looks for more such gradients, and finds
    up to 4.5e-16 in 737,513. No answer at the limits 3, 4.5 and 7 is expected to turn: for
    every pair of 8-bit colours, the lighter luminance has to change by at least 5e-15 to reach one, or the darker one by at
-   least 1.1e-15.
+   least 1.1e-15. [How to check the worst contrast yourself](../../docs/how-to-guides/check-background.md).
 
 What an application does with the colours (limits for grey, roles, themes, which hue to use) is not part of this.
 
