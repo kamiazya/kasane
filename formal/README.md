@@ -11,6 +11,7 @@ use, build or test kasane.**
 | Linear light of a step | `IsLinear`, `low` in [Srgb.lean](KasaneFormal/Srgb.lean) | `srgb_to_linear` | `the_light_of_each_step` in `reference.rs` |
 | Relative luminance | `IsLuminance`, `lowLuminance` | `LinearRgb::luminance` | `whether_a_pair_reaches_a_limit` |
 | Does it reach 3, 4.5 or 7? | `verdict` | `contrast_ratio(..) >= limit` | `whether_a_pair_reaches_a_limit`, `every_pair_near_a_limit_is_compared` |
+| Luminances of a gradient | `mix`, `search` in [Gradient.lean](KasaneFormal/Gradient.lean), `IsCurve` in [Curve.lean](KasaneFormal/Curve.lean) | `LuminanceRange::of_srgb_gradient` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
 
 ## Proved
 
@@ -27,14 +28,21 @@ highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio 
 - The linear light of the 256 steps lies between bounds 1e-30 apart (`low_bounds`), and an answer of `verdict` is the answer
   of the standard (`verdict_of_colors`). The power 2.4 is said as `y ^ 5 = x ^ 12`, so no real numbers are calculated. Most
   steps have no such `y` among the rational numbers: these two theorems are about the real ones.
+- For a gradient whose pixels are rounded to the nearest step: no pixel is lighter than the lighter end, moved by half a step
+  (`lightest`, up to 2.4e-9), and none is darker than the place that the search of the Rust finds, moved by half a step
+  (`darkest`, up to 3e-7). The curve of sRGB is not quite convex, since it steps up by 2.3e-9 at 0.04045: `line` says that this
+  is all that is missing. The search is proved for exact numbers. Rounded pixels also lie between the channels of the two ends
+  (`light_mono`). `range_contains` has all four bounds, as the Rust puts them together. `darkest` asks for a luminance at every
+  place of the gradient: the real numbers have it, the rational numbers mostly do not.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
-([Axioms.lean](KasaneFormal/Axioms.lean)). There is no dependency.
+([Axioms.lean](KasaneFormal/Axioms.lean)). There is no dependency. `check.sh` also has `leanchecker` look at every proof
+again, since a proof can be built without the check of the kernel, and shows no axiom for it.
 
 ## Tested, not proved
 
 That the Rust does what the definitions say. The tests compare all 256 steps, the pairs of colours nearest to the limits, and
-random luminances. Every pair of 8-bit colours so near to a limit that `f64` could answer wrongly is among those compared.
+random luminances, and the range of random gradients with all their pixels. Every pair of 8-bit colours so near to a limit that `f64` could answer wrongly is among those compared.
 
 ## Assumed
 
@@ -46,8 +54,8 @@ random luminances. Every pair of 8-bit colours so near to a limit that `f64` cou
 
 ## Not covered
 
-The luminance range of a gradient (`of_srgb_gradient`), OKLab, the gamut, and the shaders. In `f32` the answer can be wrong next
-to a limit ([SPEC.md](../crates/kasane/SPEC.md)).
+The rounding of `f64` in the range of a gradient (measured, not proved), OKLab, the gamut, and the shaders. In `f32` the
+answer can be wrong next to a limit. [SPEC.md](../crates/kasane/SPEC.md) has the measurements.
 
 ## Working on it
 

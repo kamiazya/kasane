@@ -8,7 +8,7 @@
   wrote `crates/kasane/vectors/reference.txt`, so the tests need no Lean. `bash formal/check.sh` checks the proofs and that
   file, and does need it; CI does not run it yet.
 - **Properties** on random inputs: the way there and back, a gamut that holds, a luminance that rises, any number at all, and
-  the range of a gradient against 2,049 pixels drawn from it.
+  the range of a gradient against all pixels that can be drawn from it.
 - **Values recorded from the code itself** (`crates/kasane/vectors/color.txt`): they show that a value changed, not that it is right.
 - **The GPU against the CPU**, within the largest differences measured on Mesa lavapipe, a GPU in software. No other GPU is
   tested.

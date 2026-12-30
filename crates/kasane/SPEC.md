@@ -49,7 +49,12 @@ A hue is an angle, not a colour of its own:
    background, and 1 within the range. For a gradient in the encoded values the range is wide enough for the rounding to 8
    bits: from the lowest luminance on the way (60 steps of a ternary search) with every channel half a step lower, to that of
    the lighter end with every channel half a step higher, and no further than the darkest and the lightest colour that the
-   channels of the two ends can make.
+   channels of the two ends can make. The largest distance of a pixel from the range that was found is 5.6e-16, for #d2c3e9
+   between #d5c3e7 and #d0c4ec (`tests/wcag22.rs`): all three channels are half way between two steps at the darkest place.
+   `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` looks for more such gradients, and finds
+   up to 4.5e-16 in 737,513. No answer at the limits 3, 4.5 and 7 is expected to turn: for
+   every pair of 8-bit colours, the lighter luminance has to change by at least 5e-15 to reach one, or the darker one by at
+   least 1.1e-15.
 
 What an application does with the colours (limits for grey, roles, themes, which hue to use) is not part of this.
 
@@ -122,7 +127,7 @@ The vectors come from the Rust, so they show that implementations agree, not tha
 `tests/independent.rs` checks the formulas against values that do not come from this code: the weights of the luminance,
 calculated from the primaries of Rec. 709 and the white D65; the published digits of OKLab, and that a grey has the cube root
 of its luminance as its lightness; the contrasts that WCAG names; and hues of pictures counted by hand.
-`tests/wcag22.rs` does so for the worst contrast, with values by hand and with the pixels of random gradients.
+`tests/wcag22.rs` does so for the worst contrast, with values by hand and with all pixels of random gradients.
 `tests/reference.rs` compares the luminance and the contrast with a model whose answers are proved
 ([formal/](../../formal/README.md)).
 `tests/properties.rs` tries what holds for every input, such as the way there and back, on random ones.

@@ -1,4 +1,5 @@
 import KasaneFormal.Srgb
+import KasaneFormal.Gradient
 /-!
 What the main theorems rest on: the three axioms of Lean's own logic, and nothing else. The build fails if that changes.
 -/
@@ -48,5 +49,17 @@ namespace KasaneFormal
 
 /-- info: 'KasaneFormal.verdict_of_colors' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms verdict_of_colors
+
+/-- info: 'KasaneFormal.lightest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lightest
+
+/-- info: 'KasaneFormal.darkest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms darkest
+
+/-- info: 'KasaneFormal.light_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms light_mono
+
+/-- info: 'KasaneFormal.range_contains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms range_contains
 
 end KasaneFormal
