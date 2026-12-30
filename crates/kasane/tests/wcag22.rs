@@ -41,7 +41,8 @@ proptest! {
         let front = LinearRgb::from(Srgb8::from_argb(front)).luminance();
         prop_assert!(bound.worst_contrast(front) <= real.worst_contrast(front) + 1e-6);
         let least = drawn(a, b).into_iter().map(|c| LinearRgb::from(c).luminance().contrast_ratio(front)).fold(f64::MAX, f64::min);
-        prop_assert!(real.worst_contrast(front) <= least + 1e-12);
+        // Exactly, although the numbers are rounded: `worst_le` in `formal/KasaneFormal/Contrast.lean`
+        prop_assert!(real.worst_contrast(front) <= least);
     }
 }
 

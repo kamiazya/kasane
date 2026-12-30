@@ -1,0 +1,9 @@
+name = "KasaneFormal"
+defaultTargets = ["KasaneFormal", "reference"]
+
+[[lean_lib]]
+name = "KasaneFormal"
+
+[[lean_exe]]
+name = "reference"
+root = "Main"
