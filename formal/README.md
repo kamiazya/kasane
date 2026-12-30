@@ -2,7 +2,8 @@
 
 A Lean project of its own. It says what the contrast ratio is, proves what follows from that, and calculates it with integers,
 so that the tests of the Rust code have answers to compare with that do not come from the Rust code. **You do not need it to
-use, build or test kasane.**
+use, build or test kasane.** To check a contrast ratio, start with
+[this guide](../docs/how-to-guides/check-contrast.md); most of it needs no Lean.
 
 | | Here | In Rust | Compared by (`crates/kasane/tests/`) |
 |---|---|---|---|

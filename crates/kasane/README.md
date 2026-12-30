@@ -134,6 +134,7 @@ of its lightness. `SPEC.md` has the other cases.
 
 [SPEC.md](SPEC.md) says what is calculated, and [vectors/color.txt](vectors/color.txt) has values to compare with. The
 WGSL has the same matrices, but takes values below 0 as 0 and a power for the cube root, so the last bits differ.
+[How to check a contrast ratio](../../docs/how-to-guides/check-contrast.md) has a small program in Python that reads the values.
 
 ## License
 
