@@ -36,6 +36,7 @@
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 #[doc = include_str!("../../../README.md")]
+#[doc = include_str!("../../../docs/how-to-guides/check-contrast.md")]
 #[doc = include_str!("../../../docs/how-to-guides/move-from-koukan-color.md")]
 struct DocumentDoctests;
 
@@ -187,8 +188,8 @@ macro_rules! precision {
                 m.map(|row| row[0] * v[0] + row[1] * v[1] + row[2] * v[2])
             }
 
-            /// Decodes one sRGB value (0 to 1) to linear. Values outside are not clamped: below 0 the straight part of
-            /// the curve goes on. NaN stays NaN.
+            /// Decodes one sRGB value (0 to 1) to linear: `v / 12.92` up to 0.04045, else `((v + 0.055) / 1.055) ^ 2.4`.
+            /// Values outside are not clamped: below 0 the straight part of the curve goes on. NaN stays NaN.
             #[must_use]
             pub fn srgb_to_linear(v: $module) -> $module {
                 if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
@@ -218,7 +219,8 @@ macro_rules! precision {
                     [self.r, self.g, self.b].iter().all(|v| (-1e-4..=1.0 + 1e-4).contains(v))
                 }
 
-                /// The relative luminance. Meant for colours within the gamut.
+                /// The relative luminance of WCAG, `0.2126 r + 0.7152 g + 0.0722 b`. Meant for colours within the gamut.
+                /// [How exact it is, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-contrast.md)
                 #[must_use]
                 pub fn luminance(self) -> Luminance {
                     Luminance(0.2126 * self.r + 0.7152 * self.g + 0.0722 * self.b)
@@ -226,8 +228,12 @@ macro_rules! precision {
             }
 
             impl Luminance {
-                /// The contrast ratio of WCAG, from 1 to 21 for luminances from 0 to 1. The order does not matter. If one
-                /// of the two is NaN the ratio is 1, the lowest; if both are, it is NaN.
+                /// The contrast ratio of WCAG, `(lighter + 0.05) / (darker + 0.05)`: from 1 to 21 for luminances from 0 to
+                /// 1. The order does not matter. If one of the two is NaN the ratio is 1, the lowest; if both are, it is NaN.
+                ///
+                /// Compare it with a limit in `f64`, and not rounded: 4.48 does not reach 4.5. In `f64` the answer for 3, 4.5
+                /// and 7 is right for every pair of colours of the screen; in `f32` a few next to a limit are wrong.
+                /// [How this is known, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-contrast.md)
                 #[must_use]
                 pub fn contrast_ratio(self, other: Self) -> $module {
                     (self.0.max(other.0) + 0.05) / (self.0.min(other.0) + 0.05)
