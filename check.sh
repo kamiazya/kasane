@@ -33,6 +33,7 @@ cpu() {
     # The programs of the guides: another implementation, compared with the vectors and the table of a guide
     python3 docs/how-to-guides/check_contrast.py
     python3 docs/how-to-guides/check_background.py
+    python3 docs/how-to-guides/check_linear.py
     # Each benchmark once: they still run
     cargo bench --locked -p kasane -- --test
     # The heap-use tests live in a workspace of their own (memory/Cargo.toml says why).

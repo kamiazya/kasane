@@ -40,6 +40,8 @@ as a WESL package, it has one small one (`wesl-core`).
   to the proofs.
 - [Check text on a gradient or a picture yourself](docs/how-to-guides/check-background.md): the worst contrast, and why the two
   ends of a gradient are not enough.
+- [Check the way from sRGB to linear light and back](docs/how-to-guides/check-linear.md): how exact it is, and how to compare
+  your own.
 - [Where the code comes from](PROVENANCE.md).
 
 ## What belongs here

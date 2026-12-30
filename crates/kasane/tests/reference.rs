@@ -42,6 +42,40 @@ fn the_light_of_each_step() {
     }
 }
 
+fn grey(v: u8) -> Srgb8 {
+    Srgb8 { r: v, g: v, b: v }
+}
+
+/// The light of each step in `f32`, and the way back in both. The largest difference in `f32` was 1.9e-7 on x86-64 Linux.
+#[test]
+fn each_step_and_back() {
+    for (step, row) in (0..=u8::MAX).zip(records("light", 256)) {
+        let want: f64 = row[1].parse().unwrap();
+        let (light, single) = (LinearRgb::from(grey(step)), single::LinearRgb::from(grey(step)));
+        assert!((f64::from(single.g) - want).abs() < 1e-6, "{step}: {} {want}", single.g);
+        assert_eq!([light.to_srgb8(), single.to_srgb8()], [grey(step); 2]);
+    }
+}
+
+/// The answer changes half way between two steps. The light there comes from the other formula, so an error in one of the
+/// two shows.
+#[test]
+fn the_nearest_step() {
+    let light = |step: f64| {
+        let v = srgb_to_linear(step / 255.0);
+        LinearRgb { r: v, g: v, b: v }
+    };
+    for step in 0..u8::MAX {
+        let half = f64::from(step) + 0.5;
+        for (side, want) in [(-1.0, grey(step)), (1.0, grey(step + 1))] {
+            assert_eq!(light(half + side * 1e-6).to_srgb8(), want, "{half}");
+            #[expect(clippy::cast_possible_truncation, reason = "the nearest f32 is meant")]
+            let v = light(half + side * 1e-3).g as f32;
+            assert_eq!(single::LinearRgb { r: v, g: v, b: v }.to_srgb8(), want, "{half} in f32");
+        }
+    }
+}
+
 /// `verdict_of_colors` in `formal/KasaneFormal/Srgb.lean`. Most of the pairs are the nearest to a limit that exist.
 #[test]
 fn whether_a_pair_reaches_a_limit() {
