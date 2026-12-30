@@ -59,9 +59,9 @@ impl LuminanceRange {
             })
     }
 
-    /// Contains every luminance of a gradient between two opaque colours that is interpolated in sRGB as it is encoded, and
-    /// rounded to the nearest 8 bits a channel, up to 1e-15 for the rounding of `f64`. The middle can be darker than both ends
-    /// (red to green).
+    /// Contains the luminances of a gradient between two opaque colours that is interpolated in sRGB as it is encoded, and
+    /// rounded to the nearest 8 bits a channel. The middle can be darker than both ends (red to green). The range itself is
+    /// rounded: in the gradients that were tried, no pixel was outside it by more than 1e-15.
     ///
     /// The ends must be the exact colours of the gradient. Not for ends that were themselves rounded, such as the results of
     /// [`Srgb8::over_encoded`] for a gradient under a translucent layer: there are then two roundings, and pixels can lie

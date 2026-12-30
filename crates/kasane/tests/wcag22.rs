@@ -58,9 +58,9 @@ fn drawn(a: Srgb8, b: Srgb8) -> Vec<Srgb8> {
     pixels
 }
 
-/// The largest error of an end of the range. It is the rounding of `f64`: at most 5.6e-16 was found, in 120 million gradients.
+/// The largest error of an end of the range. It is the rounding of `f64`: at most 5.6e-16 was found, for the first gradient below.
 /// `darkest` in `formal/KasaneFormal/Gradient.lean` proves 3e-7 for exact numbers, which counts the step of the curve at 0.04045
-/// once for every step of the search.
+/// twice for every step of the search.
 const RANGE_ERROR: f64 = 1e-15;
 
 fn contains(bound: LuminanceRange, real: LuminanceRange) -> bool {
@@ -72,6 +72,7 @@ fn contains(bound: LuminanceRange, real: LuminanceRange) -> bool {
 #[test]
 fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
     for (a, b, middle) in [
+        (0xd5_c3e7, 0xd0_c4ec, 0xd2_c3e9),
         (0xb9_e1e5, 0xd8_deac, 0xc8_dfc8),
         (0x04_4bfd, 0x2b_6e3e, 0x17_5c9d),
         (0x48_9e91, 0xb1_8776, 0x7c_9283),
@@ -84,11 +85,73 @@ fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
             LuminanceRange::of_colors(pixels).unwrap(),
         );
         assert_eq!(real.darkest(), LinearRgb::from(middle).luminance());
+        println!("{a:?} to {b:?}: {:e}", bound.darkest().0 - real.darkest().0);
         assert!(
             contains(bound, real) && real.darkest().0 - bound.darkest().0 < 1e-9,
             "{bound:?} {real:?}"
         );
     }
+}
+
+/// Looks for the pixel furthest outside the range, among gradients made as the ones above: around a pixel, the odd distances
+/// of the three channels for which the luminance changes least at its place.
+/// `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside`
+#[test]
+#[ignore = "takes long, and is a measurement: the tests above check the limit"]
+fn the_most_a_pixel_is_outside() {
+    let color = |v: [i32; 3]| {
+        let [r, g, b] = v.map(|v| u8::try_from(v).unwrap());
+        Srgb8 { r, g, b }
+    };
+    let slope = |v: i32| {
+        let x = f64::from(v) / 255.0;
+        if x <= 0.04045 {
+            1.0 / 12.92
+        } else {
+            ((x + 0.055) / 1.055).powf(1.4) * 2.4 / 1.055
+        }
+    };
+    let (mut tried, mut outside, mut worst) = (0, 0, (0.0, color([0; 3]), color([0; 3])));
+    for i in (0..1 << 24).step_by(11) {
+        let middle = [i >> 16, i >> 8 & 255, i & 255];
+        let by = [
+            0.2126 * slope(middle[0]),
+            0.7152 * slope(middle[1]),
+            0.0722 * slope(middle[2]),
+        ];
+        let mut best = (1e-4, [0; 3]);
+        for r in (1..128).step_by(2) {
+            for g in (-63..64).step_by(2) {
+                let flat = -(by[0] * f64::from(r) + by[1] * f64::from(g)) / by[2];
+                if flat.abs() > 255.0 {
+                    continue;
+                }
+                #[expect(clippy::cast_possible_truncation, reason = "at most 255")]
+                let b = 2 * ((flat - 1.0) / 2.0).round() as i32 + 1;
+                let change = (by[2] * (f64::from(b) - flat)).abs();
+                let from = |k: usize, d: i32| middle[k] - (d - 1) / 2;
+                let inside = |k: usize, d: i32| (0..256).contains(&from(k, d)) && (0..256).contains(&(from(k, d) + d));
+                if change < best.0 && inside(0, r) && inside(1, g) && inside(2, b) {
+                    best = (change, [r, g, b]);
+                }
+            }
+        }
+        if best.1 == [0; 3] {
+            continue;
+        }
+        let a = [0, 1, 2].map(|k| middle[k] - (best.1[k] - 1) / 2);
+        let (a, b) = (color(a), color([0, 1, 2].map(|k| a[k] + best.1[k])));
+        let bound = LuminanceRange::of_srgb_gradient(a, b);
+        let real = LuminanceRange::of_colors(drawn(a, b)).unwrap();
+        let by = (bound.darkest().0 - real.darkest().0).max(real.lightest().0 - bound.lightest().0);
+        tried += 1;
+        outside += usize::from(by > 0.0);
+        if by > worst.0 {
+            worst = (by, a, b);
+        }
+    }
+    println!("{tried} gradients, {outside} with a pixel outside, at most {worst:?}");
+    assert!(outside > 0 && worst.0 <= RANGE_ERROR);
 }
 
 proptest! {

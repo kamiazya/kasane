@@ -228,4 +228,16 @@ theorem darkest {a b c : Encoded α} {half t l : α} {light : α → α} [Decida
   have w : (2 / 3 : α) ^ 60 ≤ 3 / 100000000000 := by grind
   grind
 
+/-- **The two ends of the range together**, as the Rust puts them: the darkest is the larger of two bounds, the lightest the
+smaller of two, of which one is the larger luminance of two ends. `c` is a pixel: no channel is more than `half` from the
+gradient at `t`, or outside the channels of `a` and `b`, whose lower and upper ones are `low` and `high`. -/
+theorem range_contains {a b c low high : Encoded α} {half t l l0 l1 lmin lmax : α} {light : α → α} [DecidableLE α]
+    (ha : a.OnScreen) (hb : b.OnScreen) (hh : 0 ≤ half) (hlight : ∀ u, (mix a b (-half) u).IsLight (light u))
+    (h0 : 0 ≤ t) (h1 : t ≤ 1) (hdown : Below (mix a b (-half) t) c) (hup : Below c (mix a b half t))
+    (hlow : Below low c) (hhigh : Below c high) (h : c.IsLight l) (hl0 : (mix a b half 0).IsLight l0)
+    (hl1 : (mix a b half 1).IsLight l1) (hmin : low.IsLight lmin) (hmax : high.IsLight lmax) :
+    (light (((search light 60 0 1).1 + (search light 60 0 1).2) / 2) ≤ l + 3 / 10000000 ∧ lmin ≤ l) ∧
+      ((l ≤ l0 + gap ∨ l ≤ l1 + gap) ∧ l ≤ lmax) :=
+  ⟨⟨darkest ha hb hh hlight h0 h1 hdown h, light_mono hlow hmin h⟩, lightest h0 h1 hup hl0 hl1 h, light_mono hhigh h hmax⟩
+
 end KasaneFormal

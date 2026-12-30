@@ -5,5 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 # A `sorry` is a warning, and so fails. KasaneFormal/Axioms.lean fails if a theorem rests on another axiom
 lake build --wfail
+# The kernel looks at the proofs once more. A proof can be built with that step left out, and shows no axiom for it. One
+# thread: with several, leanchecker of this version sometimes crashed
+LEAN_NUM_THREADS=1 lake env leanchecker KasaneFormal
 bash generate.sh | diff - ../crates/kasane/vectors/reference.txt
 echo "formal: ok"

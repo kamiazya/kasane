@@ -49,8 +49,11 @@ A hue is an angle, not a colour of its own:
    background, and 1 within the range. For a gradient in the encoded values the range is wide enough for the rounding to 8
    bits: from the lowest luminance on the way (60 steps of a ternary search) with every channel half a step lower, to that of
    the lighter end with every channel half a step higher, and no further than the darkest and the lightest colour that the
-   channels of the two ends can make. Pixels were at most 5.6e-16 outside the range (120 million gradients), less than the
-   5e-15 that the pairs of 8-bit colours are away from the limits 3, 4.5 and 7.
+   channels of the two ends can make. The largest distance of a pixel from the range that was found is 5.6e-16, for #d2c3e9
+   between #d5c3e7 and #d0c4ec (`tests/wcag22.rs`): all three channels are half way between two steps at the darkest place.
+   `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` looks for more such gradients, and finds
+   up to 4.5e-16 in 737,513. No answer at the limits 3, 4.5 and 7 is expected to turn: the
+   luminances of a pair of 8-bit colours are at least 5e-15 from one.
 
 What an application does with the colours (limits for grey, roles, themes, which hue to use) is not part of this.
 

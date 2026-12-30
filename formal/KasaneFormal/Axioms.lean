@@ -59,4 +59,7 @@ namespace KasaneFormal
 /-- info: 'KasaneFormal.light_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms light_mono
 
+/-- info: 'KasaneFormal.range_contains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms range_contains
+
 end KasaneFormal
