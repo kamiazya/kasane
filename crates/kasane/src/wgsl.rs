@@ -13,7 +13,8 @@
 //! (`kasane::kasane::PACKAGE`).
 //!
 //! They take finite numbers. WGSL lets a GPU assume that there is no NaN and no infinity, so what comes out for one is not
-//! defined. `SPEC.md` has the tolerances against [`mod@crate::f64`].
+//! defined. `SPEC.md` has the differences from [`mod@crate::f64`], measured on Mesa lavapipe, a GPU in
+//! software, and rounded up: another GPU can differ more.
 
 /// `oklab(c: vec3<f32>) -> vec3<f32>`: linear sRGB to `OKLab`. For colours outside the gamut, a negative cone response is
 /// taken as 0, unlike in [`mod@crate::f32`]: `pow` has no negative base.

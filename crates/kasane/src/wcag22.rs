@@ -1,6 +1,7 @@
 //! The contrast of WCAG 2.2 (Recommendation of 12 December 2024) where the background is not one colour.
 //!
-//! Text that reaches the limit in the worst place reaches it everywhere. Below the limit the text can still pass: the
+//! Text that reaches the limit in the worst place reaches it everywhere (on a gradient, but for the last digits:
+//! [`LuminanceRange::worst_contrast`]). Below the limit the text can still pass: the
 //! techniques of the W3C (G18, F83) look at the background behind each letter, and the worst place may lie between the
 //! letters. Passing means meeting the standard, not that everyone can read the text.
 //!
@@ -76,7 +77,8 @@ impl LuminanceRange {
             let [r, g, b] = encoded.map(srgb_to_linear);
             LinearRgb { r, g, b }.luminance().0
         };
-        // The luminance at `t`, with every channel moved by `shift`. The curve of sRGB is convex, and so is this in `t`
+        // The luminance at `t`, with every channel moved by `shift`. The curve of sRGB is convex but for a
+        // step up of 2.3e-9 at 0.04045, and so is this in `t`: `darkest` in `formal/KasaneFormal/Gradient.lean` allows for it
         let light = |t: f64, shift: f64| -> f64 { luminance([0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t + shift)) };
         let (mut low, mut high) = (0.0, 1.0);
         for _ in 0..60 {
@@ -107,6 +109,8 @@ impl LuminanceRange {
 
     /// A lower bound of the contrast ratio between something of the luminance `front` and any colour of this background: 1 if
     /// `front` lies within the range, even if no colour has just that luminance. Also 1, the lowest, if `front` is NaN.
+    /// For [`Self::of_colors`] the bound holds in `f64` too. For [`Self::of_srgb_gradient`] a pixel can be below it in the
+    /// last digits, which is not expected to change whether 3, 4.5 or 7 is reached.
     ///
     /// `front` is one opaque colour of the screen, so its luminance is from 0 to 1. Translucent text has another colour at
     /// each place of the background: compare the two colours of each pixel instead.

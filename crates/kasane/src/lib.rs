@@ -235,7 +235,8 @@ macro_rules! precision {
                 /// 1. The order does not matter. If one of the two is NaN the ratio is 1, the lowest; if both are, it is NaN.
                 ///
                 /// Compare it with a limit in `f64`, and not rounded: 4.48 does not reach 4.5. In `f64` the answer for 3, 4.5
-                /// and 7 is right for every pair of colours of the screen; in `f32` a few next to a limit are wrong.
+                /// and 7 is right for every pair of colours of the screen, by a search through all colours and an estimate of
+                /// the rounding by hand. In `f32` up to one pair in 17 million is wrong, all next to a limit.
                 /// [How this is known, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-contrast.md)
                 #[must_use]
                 pub fn contrast_ratio(self, other: Self) -> $module {
@@ -367,7 +368,8 @@ macro_rules! precision {
 }
 
 precision!(
-    /// In `f32`, for many pixels or to follow a shader: `OKLab` is within 1e-6 of [`mod@crate::f64`].
+    /// In `f32`, for many pixels or to follow a shader. For every colour of the screen, `OKLab` is within 1e-6 of
+    /// [`mod@crate::f64`] (all 16,777,216 were compared on x86-64 Linux). Outside the gamut it can be further away.
     #[expect(clippy::excessive_precision, reason = "the same literals in both precisions")]
     f32
 );
