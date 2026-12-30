@@ -1,0 +1,147 @@
+//! The contrast of WCAG against a model whose answers are proved: `formal/` at the root of the repository. It wrote
+//! `vectors/reference.txt`, with integers and without this code. Needs no Lean.
+
+use kasane::{
+    Srgb8, f32 as single,
+    f64::{LinearRgb, Luminance, srgb_to_linear},
+    wcag22::{LARGE_TEXT_AA, TEXT_AA, TEXT_AAA},
+};
+use proptest::prelude::*;
+use std::collections::HashSet;
+
+const REFERENCE: &str = include_str!("../vectors/reference.txt");
+const LIMITS: [f64; 3] = [LARGE_TEXT_AA, TEXT_AA, TEXT_AAA];
+/// The largest difference allowed for the linear light of a step. Measured on x86-64 Linux: 4.5e-16 (step 244), about four
+/// roundings, since the power makes the error of its argument 2.4 times as large. The value of the file is rounded to `f64`
+/// too, so the light itself is off by at most 5.6e-16.
+const LIGHT_ERROR: f64 = 5e-16;
+
+fn records(kind: &str, count: usize) -> Vec<Vec<&'static str>> {
+    let rows = REFERENCE.lines().map(|line| line.split(' ').collect::<Vec<_>>());
+    let rows: Vec<_> = rows.filter(|row| row[0] == kind).map(|row| row[1..].to_vec()).collect();
+    assert_eq!(rows.len(), count, "{kind}");
+    rows
+}
+
+fn color(text: &str) -> Srgb8 {
+    Srgb8::from_argb(u32::from_str_radix(text, 16).unwrap())
+}
+
+fn light(c: Srgb8) -> f64 {
+    LinearRgb::from(c).luminance().0
+}
+
+/// `low_bounds` in `formal/KasaneFormal/Srgb.lean`.
+#[test]
+fn the_light_of_each_step() {
+    for (step, row) in records("light", 256).iter().enumerate() {
+        assert_eq!(row[0], step.to_string());
+        let want: f64 = row[1].parse().unwrap();
+        let got = srgb_to_linear(f64::from(u8::try_from(step).unwrap()) / 255.0);
+        assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+    }
+}
+
+/// `verdict_of_colors` in `formal/KasaneFormal/Srgb.lean`. Most of the pairs are the nearest to a limit that exist.
+#[test]
+fn whether_a_pair_reaches_a_limit() {
+    for row in records("contrast", 189) {
+        let [a, b] = [row[0], row[1]].map(|c| LinearRgb::from(color(c)).luminance());
+        for (limit, want) in LIMITS.iter().zip(&row[2..]) {
+            assert_eq!(a.contrast_ratio(b) >= *limit, *want == "1", "{limit} {row:?}");
+            assert_eq!(b.contrast_ratio(a) >= *limit, *want == "1", "{limit} {row:?}");
+        }
+    }
+}
+
+/// Every pair of colours so near to a limit that `f64` could answer wrongly is in the file, where the test above compares
+/// its answer. So the answer is right for all pairs of colours.
+///
+/// How near that is: a luminance is off by at most the error of the light and the roundings of three weights, three products and two
+/// sums, together less than 1e-15. For a limit `t`, `lighter + 0.05 - t (darker + 0.05)` is then off by less than
+/// `(1 + t) 1e-15`, at most 8e-15, and the last steps add less than 1e-15.
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow without optimization")]
+fn every_pair_near_a_limit_is_compared() {
+    const NEAR: f64 = 5e-14;
+    let mut all: Vec<_> = (0..1 << 24).map(|c| (light(Srgb8::from_argb(c)), c)).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let in_file: HashSet<_> = records("contrast", 189)
+        .iter()
+        .map(|row| [row[0], row[1]].map(str::to_owned))
+        .collect();
+    for limit in LIMITS {
+        let (mut from, mut near) = (0, 0);
+        for &(dark, dark_color) in &all {
+            let wanted = limit * (dark + 0.05) - 0.05;
+            while from < all.len() && all[from].0 < wanted - NEAR {
+                from += 1;
+            }
+            for (_, c) in all[from..].iter().take_while(|(l, _)| *l <= wanted + NEAR) {
+                let pair = [dark_color, *c].map(|c| format!("{c:06x}"));
+                assert!(in_file.contains(&pair), "{limit}: {pair:?}");
+                near += 1;
+            }
+        }
+        assert!(near > 0, "the search finds the pairs of the file");
+    }
+}
+
+/// How often `f32` answers wrongly, for `SPEC.md`. Counts the pairs near a limit. A luminance of `f32` is off by less
+/// than 3e-7 (checked here), which can matter up to (7 + 1) * 3e-7 away, and the roundings of the ratio add less than 6e-7:
+/// `cargo test --release -p kasane --test reference -- --ignored --nocapture in_f32`
+#[test]
+#[ignore = "takes long, and says nothing about the library that can break"]
+fn wrong_answers_in_f32() {
+    const NEAR: f64 = 3e-6;
+    let mut all: Vec<_> = (0..1 << 24)
+        .map(|c| {
+            let c = Srgb8::from_argb(c);
+            (LinearRgb::from(c).luminance(), single::LinearRgb::from(c).luminance())
+        })
+        .collect();
+    assert!(all.iter().all(|(l, single)| (f64::from(single.0) - l.0).abs() < 3e-7));
+    all.sort_by(|a, b| a.0.0.total_cmp(&b.0.0));
+    for (limit, single_limit) in LIMITS.into_iter().zip([3.0_f32, 4.5, 7.0]) {
+        let (mut from, mut wrong, mut farthest) = (0, 0_u32, 0.0_f64);
+        for (dark, single_dark) in &all {
+            let wanted = limit * (dark.0 + 0.05) - 0.05;
+            while from < all.len() && all[from].0.0 < wanted - NEAR {
+                from += 1;
+            }
+            for (l, single_l) in all[from..].iter().take_while(|(l, _)| l.0 <= wanted + NEAR) {
+                let ratio = dark.contrast_ratio(*l);
+                if (ratio >= limit) != (single_dark.contrast_ratio(*single_l) >= single_limit) {
+                    wrong += 1;
+                    farthest = farthest.max((ratio - limit).abs());
+                }
+            }
+        }
+        // Of the 2^24 (2^24 - 1) / 2 pairs of two colours
+        println!(
+            "{limit}: {wrong} pairs, one in {:.3e}, up to {farthest:.2e} away",
+            2_f64.powi(47) / f64::from(wrong)
+        );
+        assert!(farthest < 4e-6);
+    }
+}
+
+proptest! {
+    /// `ratio_comm`, `one_le_ratio`, `ratio_mono_light`, `ratio_anti_dark` and `ratio_le_black_white` in
+    /// `formal/KasaneFormal/Contrast.lean`. They hold for rounded results too, so nothing is allowed for errors.
+    #[test]
+    fn contrast_follows_the_order(mut l in any::<[u32; 3]>().prop_map(|l| l.map(|v| f64::from(v) / f64::from(u32::MAX)))) {
+        l.sort_by(f64::total_cmp);
+        let [a, b, c] = l.map(Luminance);
+        prop_assert_eq!(a.contrast_ratio(b).to_bits(), b.contrast_ratio(a).to_bits());
+        prop_assert!(1.0 <= a.contrast_ratio(b) && a.contrast_ratio(b) <= a.contrast_ratio(c));
+        prop_assert!(b.contrast_ratio(c) <= a.contrast_ratio(c));
+        prop_assert!(a.contrast_ratio(c) <= Luminance(0.0).contrast_ratio(Luminance(1.0)));
+        #[expect(clippy::cast_possible_truncation, reason = "the nearest f32 is meant")]
+        let [a, b, c] = l.map(|v| single::Luminance(v as f32));
+        prop_assert_eq!(a.contrast_ratio(b).to_bits(), b.contrast_ratio(a).to_bits());
+        prop_assert!(1.0 <= a.contrast_ratio(b) && a.contrast_ratio(b) <= a.contrast_ratio(c));
+        prop_assert!(b.contrast_ratio(c) <= a.contrast_ratio(c));
+        prop_assert!(a.contrast_ratio(c) <= single::Luminance(0.0).contrast_ratio(single::Luminance(1.0)));
+    }
+}
