@@ -49,7 +49,8 @@ A hue is an angle, not a colour of its own:
    background, and 1 within the range. For a gradient in the encoded values the range is wide enough for the rounding to 8
    bits: from the lowest luminance on the way (60 steps of a ternary search) with every channel half a step lower, to that of
    the lighter end with every channel half a step higher, and no further than the darkest and the lightest colour that the
-   channels of the two ends can make.
+   channels of the two ends can make. Pixels were at most 5.6e-16 outside the range (120 million gradients), less than the
+   5e-15 that the pairs of 8-bit colours are away from the limits 3, 4.5 and 7.
 
 What an application does with the colours (limits for grey, roles, themes, which hue to use) is not part of this.
 
@@ -122,7 +123,7 @@ The vectors come from the Rust, so they show that implementations agree, not tha
 `tests/independent.rs` checks the formulas against values that do not come from this code: the weights of the luminance,
 calculated from the primaries of Rec. 709 and the white D65; the published digits of OKLab, and that a grey has the cube root
 of its luminance as its lightness; the contrasts that WCAG names; and hues of pictures counted by hand.
-`tests/wcag22.rs` does so for the worst contrast, with values by hand and with the pixels of random gradients.
+`tests/wcag22.rs` does so for the worst contrast, with values by hand and with all pixels of random gradients.
 `tests/reference.rs` compares the luminance and the contrast with a model whose answers are proved
 ([formal/](../../formal/README.md)).
 `tests/properties.rs` tries what holds for every input, such as the way there and back, on random ones.

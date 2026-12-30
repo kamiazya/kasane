@@ -24,8 +24,71 @@ fn color(near: Option<Srgb8>) -> impl Strategy<Value = Srgb8> {
 fn ends() -> impl Strategy<Value = (Srgb8, Srgb8)> {
     prop_oneof![3 => (color(None), color(None)), 1 => color(None).prop_flat_map(|a| (Just(a), color(Some(a))))]
 }
+/// Every colour of the gradient, rounded to 8 bits: at the first end, and after each place where a channel is half way
+/// between two steps. Just at such a place either step is the nearest, so with several channels there, all combinations.
 fn drawn(a: Srgb8, b: Srgb8) -> Vec<Srgb8> {
-    (0..=2048).map(|i| b.over_encoded(f64::from(i) / 2048.0, a)).collect()
+    let ends = [(a.r, b.r), (a.g, b.g), (a.b, b.b)].map(|(a, b)| (i32::from(a), i32::from(b)));
+    let distance = ends.map(|(a, b)| (b - a).abs());
+    // The n-th change of a channel is at (2 n - 1) / (2 distance): a whole number of this unit
+    let unit: i64 = distance.iter().map(|&d| i64::from(d.max(1))).product();
+    let at = |i: usize, n: i32| i64::from(2 * n - 1) * unit / i64::from(distance[i].max(1));
+    let mut places: Vec<i64> = (0..3).flat_map(|i| (1..=distance[i]).map(move |n| at(i, n))).collect();
+    places.sort_unstable();
+    places.dedup();
+    let mut pixels = vec![a];
+    // How many changes each channel has behind it
+    let mut passed = [0; 3];
+    for place in places {
+        let here = [0, 1, 2].map(|i| i32::from(passed[i] < distance[i] && at(i, passed[i] + 1) == place));
+        for choice in 0..8 {
+            let v = [0, 1, 2].map(|i| {
+                let (from, to) = ends[i];
+                let changes = passed[i] + here[i] * (choice >> i & 1);
+                u8::try_from(from + (to - from).signum() * changes).unwrap()
+            });
+            pixels.push(Srgb8 {
+                r: v[0],
+                g: v[1],
+                b: v[2],
+            });
+        }
+        passed = [0, 1, 2].map(|i| passed[i] + here[i]);
+    }
+    assert_eq!(pixels.last(), Some(&b));
+    pixels
+}
+
+/// The largest error of an end of the range. It is the rounding of `f64`: at most 5.6e-16 was found, in 120 million gradients.
+/// `darkest` in `formal/KasaneFormal/Gradient.lean` proves 3e-7 for exact numbers, which counts the step of the curve at 0.04045
+/// once for every step of the search.
+const RANGE_ERROR: f64 = 1e-15;
+
+fn contains(bound: LuminanceRange, real: LuminanceRange) -> bool {
+    bound.darkest().0 <= real.darkest().0 + RANGE_ERROR && bound.lightest().0 >= real.lightest().0 - RANGE_ERROR
+}
+
+/// Three channels are half way between two steps just at the darkest place, so the pixel is as dark as the bound, and in `f64`
+/// even darker in the last digit.
+#[test]
+fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
+    for (a, b, middle) in [
+        (0xb9_e1e5, 0xd8_deac, 0xc8_dfc8),
+        (0x04_4bfd, 0x2b_6e3e, 0x17_5c9d),
+        (0x48_9e91, 0xb1_8776, 0x7c_9283),
+    ] {
+        let [a, b, middle] = [a, b, middle].map(Srgb8::from_argb);
+        let pixels = drawn(a, b);
+        assert!(pixels.contains(&middle));
+        let (bound, real) = (
+            LuminanceRange::of_srgb_gradient(a, b),
+            LuminanceRange::of_colors(pixels).unwrap(),
+        );
+        assert_eq!(real.darkest(), LinearRgb::from(middle).luminance());
+        assert!(
+            contains(bound, real) && real.darkest().0 - bound.darkest().0 < 1e-9,
+            "{bound:?} {real:?}"
+        );
+    }
 }
 
 proptest! {
@@ -34,12 +97,11 @@ proptest! {
     fn the_range_contains_the_drawn_gradient((a, b) in ends(), front in any::<u32>()) {
         let bound = LuminanceRange::of_srgb_gradient(a, b);
         let real = LuminanceRange::of_colors(drawn(a, b)).unwrap();
-        // The curve has a step of 1e-8 where its parts meet
-        prop_assert!(bound.darkest().0 <= real.darkest().0 + 1e-7 && bound.lightest().0 >= real.lightest().0 - 1e-7, "{bound:?} {real:?}");
+        prop_assert!(contains(bound, real), "{bound:?} {real:?}");
         // Not far off either: a step of the screen
         prop_assert!(real.darkest().0 - bound.darkest().0 < 0.01 && bound.lightest().0 - real.lightest().0 < 0.01, "{bound:?} {real:?}");
         let front = LinearRgb::from(Srgb8::from_argb(front)).luminance();
-        prop_assert!(bound.worst_contrast(front) <= real.worst_contrast(front) + 1e-6);
+        prop_assert!(bound.worst_contrast(front) <= real.worst_contrast(front) + 1e-12);
         let least = drawn(a, b).into_iter().map(|c| LinearRgb::from(c).luminance().contrast_ratio(front)).fold(f64::MAX, f64::min);
         // Exactly, although the numbers are rounded: `worst_le` in `formal/KasaneFormal/Contrast.lean`
         prop_assert!(real.worst_contrast(front) <= least);
