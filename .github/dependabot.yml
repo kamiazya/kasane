@@ -8,3 +8,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Two crates of one project, released together with the same version
+      wgpu:
+        patterns: [naga, wgpu]
