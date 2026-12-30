@@ -12,8 +12,10 @@ For a colour of the screen, with 8 bits a channel (0 to 255):
 3. The **contrast ratio** of two luminances is `(lighter + 0.05) / (darker + 0.05)`: 1 for equal ones, 21 for black and white.
 
 These are the definitions of [relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance) and
-[contrast ratio](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) in WCAG 2.2. The ratio says whether that standard is met,
-not whether everyone can read the text.
+[contrast ratio](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) in WCAG 2.2. Its
+[success criterion 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum), level AA, asks for a ratio of 4.5, or 3 for large
+text; [1.4.6](https://www.w3.org/TR/WCAG22/#contrast-enhanced), level AAA, for 7, or 4.5 for large text. The ratio says
+whether that standard is met, not whether everyone can read the text.
 
 By hand, red on blue: the luminances are 0.2126 and 0.0722, so the ratio is 0.2626 / 0.1222 = 2.1489.
 
@@ -68,23 +70,29 @@ How this is known:
 | The Rust does so too | **Tested** on random luminances |
 | The linear light of the 256 steps | A model with proved bounds gives each to 30 decimals. The Rust is **tested on all 256** |
 | The luminance and the ratio within 1e-9, in `f64` | From the 256 steps, whose errors are below 1e-15, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
-| Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has **proved** answers for the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
+| Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has a function for this, and it is **proved** to answer as the definition does. It was run on the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
 | The numbers for `f32` | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
 
 **The Rust code itself is not proved.** The proofs are about the formulas and the model; the tests tie the Rust to them. The
 tests run on x86-64 and ARM Linux. No other system was tried.
 
+**The answer for one pair of colours is not a theorem either.** The theorem is about the function of the model, for all colours.
+What it answers for `#777777` on white comes from running it, so it also rests on the compiler of Lean, which is not proved. The
+same goes for the 256 steps.
+
 ## 4. Check another implementation
 
-[`check_contrast.py`](check_contrast.py) compares a few lines of Python with the same files that the Rust is tested with. Take
-the commit of kasane that you use. If it is older than this guide, take `main` instead:
+[`check_contrast.py`](check_contrast.py) compares a few lines of Python with the same files that the Rust is tested with:
 
 ```sh
 git clone https://github.com/kamiazya/kasane
 cd kasane
-git checkout <commit>
 python3 docs/how-to-guides/check_contrast.py
 ```
+
+This takes the newest version. If your project uses kasane, run `git checkout <commit>` before the Python to check the version
+that you have: the commit is the `rev` in your `Cargo.toml`, or what follows the `#` at kasane in your `Cargo.lock`. A commit
+without this guide has no `check_contrast.py`; stay on the newest version then.
 
 It needs Python 3.9 or later and nothing else, and ends with an error if a value is wrong. Put your own calculation in place of
 the three functions at its top, or read the files from your language. They are lines of fields separated by spaces, and `#`
@@ -102,10 +110,12 @@ Apache-2.0.
 
 ## 5. Run the tests
 
-With Rust 1.97.1 or later, in the same folder:
+This needs Rust 1.97.1 or later; with an older one, cargo stops and says so. With [rustup](https://rustup.rs), in the same
+folder, this works whatever your version is, and leaves your default as it is:
 
 ```sh
-cargo test --release -p kasane --test reference --test independent --test wcag22
+rustup toolchain install 1.97.1 --profile minimal
+cargo +1.97.1 test --release -p kasane --test reference --test independent --test wcag22
 ```
 
 To try a property of your own, add a test to `crates/kasane/tests/reference.rs`: `contrast_follows_the_order` there is one on
@@ -113,14 +123,16 @@ random luminances.
 
 ## 6. Check the proofs
 
-With [elan](https://github.com/leanprover/elan), which fetches the right version of Lean:
+With [elan](https://github.com/leanprover/elan), which fetches the right version of Lean the first time. Lean takes about 3 GB
+of disk:
 
 ```sh
 bash formal/check.sh
 ```
 
-It ends with `formal: ok`. [formal/README.md](../../formal/README.md) says which theorem belongs to which function, what is
-proved, and what is only assumed. To ask the model about your own pairs of colours:
+Once Lean is there, this took 20 seconds on a machine with 4 cores. It ends with `formal: ok`.
+[formal/README.md](../../formal/README.md) says which theorem belongs to which function, what is proved, and what is only
+assumed. To ask the model about your own pairs of colours:
 
 ```sh
 cd formal
