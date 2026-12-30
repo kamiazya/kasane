@@ -1,5 +1,5 @@
 //! The contrast of WCAG against a model whose answers are proved: `formal/` at the root of the repository. It wrote
-//! `vectors/reference.txt`, with integers and without this code. Needs no Lean.
+//! `test-vectors/reference.txt`, with integers and without this code. Needs no Lean.
 
 use kasane::{
     Srgb8, f32 as single,
@@ -9,7 +9,7 @@ use kasane::{
 use proptest::prelude::*;
 use std::collections::HashSet;
 
-const REFERENCE: &str = include_str!("../vectors/reference.txt");
+const REFERENCE: &str = include_str!("../../../test-vectors/reference.txt");
 const LIMITS: [f64; 3] = [LARGE_TEXT_AA, TEXT_AA, TEXT_AAA];
 /// The largest difference allowed for the linear light of a step. Measured on x86-64 Linux: 4.5e-16 (step 244), about four
 /// roundings, since the power makes the error of its argument 2.4 times as large. The value of the file is rounded to `f64`

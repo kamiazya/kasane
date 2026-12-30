@@ -5,10 +5,10 @@ name: formal
 # files it reads has changed: a change of the Rust alone cannot make it fail. The Rust tests compare the Rust with that file.
 on:
   pull_request:
-    paths: [formal/**, crates/kasane/vectors/reference.txt, .github/workflows/formal.yml]
+    paths: [formal/**, test-vectors/pairs.txt, test-vectors/reference.txt, .github/workflows/formal.yml]
   push:
     branches: [main]
-    paths: [formal/**, crates/kasane/vectors/reference.txt, .github/workflows/formal.yml]
+    paths: [formal/**, test-vectors/pairs.txt, test-vectors/reference.txt, .github/workflows/formal.yml]
   workflow_dispatch:
 
 permissions:

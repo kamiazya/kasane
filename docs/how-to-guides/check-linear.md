@@ -86,8 +86,8 @@ its function `step`, and of `linear` in [`check_contrast.py`](check_contrast.py)
   256 values cannot answer that: leave out the check `borders` then.
 - **For a calculation in 32 bits**, in `main`, change the limit from 1e-9 to 1e-6, and `near` from 1e-6 to 1e-3.
 
-From another language, read the lines `light` of [`reference.txt`](../../crates/kasane/vectors/reference.txt): a step, and its
-light.
+From another language, read the lines `light` of [`reference.txt`](../../test-vectors/reference.txt): a step, and its
+light. The file is under CC0-1.0, so you can copy it into your project.
 
 The program does not notice an error that is smaller than its limits, nor one that shows only between the steps, such as 0.03928
 in place of 0.04045.

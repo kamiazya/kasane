@@ -51,7 +51,7 @@ random luminances, and the range of random gradients with all their pixels. Ever
 - That `powf` is as exact elsewhere as on the x86-64 and ARM Linux of the CI, where the tests run.
 - That the definitions are those of the standard: read `ratio`, `straight`, `IsLinear` and `IsLuminance`. A wrong digit both
   here and in the Rust would agree; `crates/kasane/tests/independent.rs` compares the digits with other sources.
-- The compiler of Lean, for the numbers in `vectors/reference.txt`.
+- The compiler of Lean, for the numbers in `test-vectors/reference.txt`.
 
 ## Not covered
 
@@ -61,11 +61,12 @@ answer can be wrong next to a limit. [SPEC.md](../crates/kasane/SPEC.md) has the
 ## Working on it
 
 With [elan](https://github.com/leanprover/elan), `bash formal/check.sh` checks everything here in seconds. After a change of
-the model or of `pairs.txt`, write the file for the Rust tests again:
+the model or of `test-vectors/pairs.txt`, write the file for the Rust tests again:
 
 ```sh
-bash formal/generate.sh > crates/kasane/vectors/reference.txt
+bash formal/generate.sh > test-vectors/reference.txt
 ```
 
-`pairs.txt` has, for each limit, the 20 pairs of colours nearest above and the 20 nearest below, a few well-known greys on
-white, and 60 random pairs.
+`pairs.txt` has, for each limit, the 20 pairs of colours nearest above and the 20 nearest below, by how far
+lighter + 0.05 is from limit × (darker + 0.05), then a few well-known greys on white, and 60 random pairs. [test-vectors/](../test-vectors/README.md) explains both files; they are under CC0-1.0, unlike what is
+here.

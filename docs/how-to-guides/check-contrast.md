@@ -98,15 +98,18 @@ It needs Python 3.9 or later and nothing else, and ends with an error if a value
 the three functions at its top, or read the files from your language. They are lines of fields separated by spaces, and `#`
 starts a comment:
 
-| File in `crates/kasane/vectors/` | Records to use | Calculated by |
+| File | Records to use | Calculated by |
 |---|---|---|
-| [`reference.txt`](../../crates/kasane/vectors/reference.txt) | `light`: a step of a channel, its linear light. `contrast`: two colours, and 1 or 0 for reaching 3, 4.5 and 7 | The model, without the Rust code |
+| [`reference.txt`](../../test-vectors/reference.txt) | `light`: a step of a channel, its linear light. `contrast`: two colours, and 1 or 0 for reaching 3, 4.5 and 7 | The model, without the Rust code |
 | [`color.txt`](../../crates/kasane/vectors/color.txt) | `tolerance`: first the largest difference allowed. `of`: a colour, and its luminance as the last field. `contrast`: two colours, ratio | The Rust itself |
 
 So `reference.txt` can show that a formula is wrong, and `color.txt` only that you differ from the Rust. Passing means that you
 agree on these colours, not on all. In arithmetic of 32 bits, do not expect to agree with every `contrast` record of
-`reference.txt`: most of its pairs are the nearest to a limit that exist. The files have the license of kasane, MIT or
-Apache-2.0.
+`reference.txt`: most of its pairs are the nearest to a limit that exist.
+
+You can copy `reference.txt` into any project: it is under CC0-1.0, and [its README](../../test-vectors/README.md) explains it.
+`color.txt` has the license of kasane, MIT or Apache-2.0, and the matrices of OKLab behind its values come from
+[the work of others](../../THIRD_PARTY_NOTICES.md).
 
 ## 5. Run the tests
 

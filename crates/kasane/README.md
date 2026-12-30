@@ -132,7 +132,8 @@ of its lightness. `SPEC.md` has the other cases.
 
 ## Other implementations
 
-[SPEC.md](SPEC.md) says what is calculated, and [vectors/color.txt](vectors/color.txt) has values to compare with. The
+[SPEC.md](SPEC.md) says what is calculated, and [vectors/color.txt](vectors/color.txt) has values to compare with.
+[test-vectors/](../../test-vectors/README.md) has more, for the linear light and the contrast, under CC0-1.0. The
 WGSL has the same matrices, but takes values below 0 as 0 and a power for the cube root, so the last bits differ.
 [How to check a contrast ratio](../../docs/how-to-guides/check-contrast.md) has a small program in Python that reads the values.
 
@@ -140,3 +141,4 @@ WGSL has the same matrices, but takes values below 0 as 0 and a power for the cu
 
 Licensed under either of the Apache License, Version 2.0 or the MIT license, at your option: `LICENSE-APACHE` and `LICENSE-MIT`
 at the root of the repository. `THIRD_PARTY_NOTICES.md` there lists the parts that come from others.
+The files that `test-vectors/README.md` there lists are under CC0-1.0 instead.
