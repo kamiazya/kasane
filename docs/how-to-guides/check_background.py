@@ -7,36 +7,48 @@
 Needs Python 3.9 or later, and check_contrast.py next to it. check-background.md says what the numbers mean.
 """
 
+import re
 import sys
+from fractions import Fraction
+from itertools import product
+from math import ceil, floor
 
 from check_contrast import contrast, of
 
-# So many that between two of them at most one channel changes, except where two change at the same place
-PLACES = 1 << 18
-
 # Text, the two ends, the lowest contrast of a pixel to 4 decimals, and that pixel
 TABLE = """
-000000 ff0000 00ff00  3.9389 b94600
-000000 ff0000 0000ff  1.9582 4b00b4
-ffffff ff0000 00ff00  1.3722 00ff00
+000000 ff0000 00ff00  3.9141 b94500
+000000 ff0000 0000ff  1.9501 4b00b3
+ffffff 1971f0 286cfd  4.4857 216ff7
+ffffff ff0000 00ff00  1.3721 01ff00
 ffffff 1a2a6c b21f1f  6.7551 b21f1f
 """
 
 
 def pixels(start, end):
-    """The colours of a gradient that is mixed in the values as they are stored, and rounded to the nearest 8 bits."""
+    """Every colour that a pixel can have, in a gradient that is mixed in the values as they are stored, and rounded to the
+    nearest 8 bits. Half way between two steps, either is the nearest."""
     ends = list(zip(bytes.fromhex(start), bytes.fromhex(end)))
-    return {
-        bytes((2 * (a * (PLACES - i) + b * i) + PLACES) // (2 * PLACES) for a, b in ends).hex() for i in range(PLACES + 1)
-    }
+    half = Fraction(1, 2)
+    # The colour changes only where a channel is half way between two steps: at an odd number of halves from its start
+    places = {Fraction(0), Fraction(1)}
+    places |= {Fraction(2 * n - 1, 2 * abs(b - a)) for a, b in ends for n in range(1, abs(b - a) + 1)}
+    colors = set()
+    for place in places:
+        channels = [a + (b - a) * place for a, b in ends]
+        colors |= set(product(*({ceil(v - half), floor(v + half)} for v in channels)))
+    return {bytes(color).hex() for color in colors}
 
 
 def worst(text, start, end):
     return min((contrast(of(text), of(pixel)), pixel) for pixel in pixels(start, end))
 
 
-def main(colors):
-    if colors:
+def main(arguments):
+    if arguments:
+        colors = [argument.removeprefix("#").lower() for argument in arguments]
+        if len(colors) != 3 or not all(re.fullmatch("[0-9a-f]{6}", color) for color in colors):
+            sys.exit("give three colours of six digits: the text, and the two ends of the gradient")
         ratio, pixel = worst(*colors)
         print(f"lowest contrast {ratio:.4f}, at #{pixel}")
         return 0
