@@ -11,7 +11,7 @@ check_contrast.py next to it. check-linear.md says what the values are.
 import sys
 from math import floor
 
-from check_contrast import linear, records
+from check_contrast import REFERENCE, linear, records
 
 
 def step(light):
@@ -21,7 +21,7 @@ def step(light):
 
 
 def main():
-    model = [(int(at), float(light)) for at, light in records("reference.txt", "light", 256)]
+    model = [(int(at), float(light)) for at, light in records(REFERENCE, "light", 256)]
     there = [at for at, light in model if not abs(linear(at) - light) <= 1e-9]
     back = [at for at, light in model if step(light) != at]
     # The answer has to change half way between two steps. The place comes from the way there, so an error in one of the two

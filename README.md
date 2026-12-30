@@ -36,6 +36,7 @@ as a WESL package, it has one small one (`wesl-core`).
 - [The crate](crates/kasane/README.md): examples, hues, `f32` or `f64`, and shaders.
 - [The calculation](crates/kasane/SPEC.md): every formula, its rounding, its tolerance, and what a NaN gives; with
   [values](crates/kasane/vectors/color.txt) for other implementations.
+- [Test vectors](test-vectors/README.md) for the linear light and the contrast, to copy into a project of your own.
 - [Check a luminance or a contrast ratio yourself](docs/how-to-guides/check-contrast.md): by hand, in another language, or down
   to the proofs.
 - [Check text on a gradient or a picture yourself](docs/how-to-guides/check-background.md): the worst contrast, and why the two
@@ -65,5 +66,9 @@ accepted for now. For a vulnerability, see [SECURITY.md](SECURITY.md).
 Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the [MIT license](LICENSE-MIT) at your option.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the parts that come from others.
 
+The files that [`test-vectors/README.md`](test-vectors/README.md) lists are under CC0-1.0 instead, so you can copy them into any
+project.
+
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined
-in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
+in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions. A contribution to
+a file that `test-vectors/README.md` lists shall be under CC0-1.0 instead.

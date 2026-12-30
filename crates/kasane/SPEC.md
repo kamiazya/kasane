@@ -103,8 +103,8 @@ the `f64` of this crate on a GPU, so with the source of the vectors.
 ## Vectors
 
 `vectors/color.txt` has one record a line, separated by spaces. `#` starts a comment. Write it again with
-`cargo run --release -p kasane --example vectors`. The records of `vectors/reference.txt` are others: comments in that file
-explain them, and `formal/generate.sh` writes it.
+`cargo run --release -p kasane --example vectors`. The records of `test-vectors/reference.txt`, at the root of the
+repository, are others: [its README](../../test-vectors/README.md) explains them, and `formal/generate.sh` writes it.
 
 | Record | Fields |
 |---|---|
@@ -126,8 +126,8 @@ explain them, and `formal/generate.sh` writes it.
 - A change of a formula, a constant or the rounding changes the vectors, and is a breaking change.
 
 The values come from two places. `vectors/color.txt` is written by the Rust, so it shows that implementations agree, not that
-the formulas are right. `vectors/reference.txt` is written by the model of [formal/](../../formal/README.md), without the Rust:
-the linear light of each step, and which pairs of colours reach 3, 4.5 and 7.
+the formulas are right. `test-vectors/reference.txt` is written by the model of [formal/](../../formal/README.md), without the
+Rust: the linear light of each step, and which pairs of colours reach 3, 4.5 and 7.
 `tests/independent.rs` checks the formulas against values that do not come from this code: the weights of the luminance,
 calculated from the primaries of Rec. 709 and the white D65; the published digits of OKLab, and that a grey has the cube root
 of its luminance as its lightness; the contrasts that WCAG names; and hues of pictures counted by hand.

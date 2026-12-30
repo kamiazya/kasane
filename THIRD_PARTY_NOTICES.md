@@ -1,7 +1,8 @@
 # Third-party notices
 
-kasane is licensed under the Apache License, Version 2.0 or the MIT license, at your option. The part below comes from the
-work of others.
+kasane is licensed under the Apache License, Version 2.0 or the MIT license, at your option, except for the files
+that [test-vectors/README.md](test-vectors/README.md) lists, which are under CC0-1.0. The part
+below comes from the work of others.
 
 | Part | From | License |
 |---|---|---|
