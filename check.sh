@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every check of this repository. Steps: cpu (formatting, clippy, tests in the release and debug profiles, the crate with each
-# feature alone, the tests of each public crate without features, the documentation, the Python of a
-# guide, the benchmarks run once, and the heap-use tests in memory/), gpu (the WGSL on Mesa
+# feature alone, the tests of each public crate without features, the documentation, the Python of the
+# guides, the benchmarks run once, and the heap-use tests in memory/), gpu (the WGSL on Mesa
 # lavapipe against the Rust), neg-cpu and neg-gpu (negative controls: the same tests must fail on wrong formulas,
 # negative-controls.sh).
 #
@@ -30,8 +30,9 @@ cpu() {
     # The debug profile too: the results must not depend on optimization
     cargo test --locked --workspace --all-features --exclude kasane-gpu-check
     cargo doc --locked --no-deps --workspace --all-features
-    # The program of a guide: another implementation, compared with the vectors
+    # The programs of the guides: another implementation, compared with the vectors and the table of a guide
     python3 docs/how-to-guides/check_contrast.py
+    python3 docs/how-to-guides/check_background.py
     # Each benchmark once: they still run
     cargo bench --locked -p kasane -- --test
     # The heap-use tests live in a workspace of their own (memory/Cargo.toml says why).

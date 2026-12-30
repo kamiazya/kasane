@@ -70,7 +70,7 @@ How this is known:
 | The Rust does so too | **Tested** on random luminances |
 | The linear light of the 256 steps | A model with proved bounds gives each to 30 decimals. The Rust is **tested on all 256** |
 | The luminance and the ratio within 1e-9, in `f64` | From the 256 steps, whose errors are below 1e-15, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
-| Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has a function for this, and it is **proved** to answer as the definition does. It was run on the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
+| Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has a function for this, and it is **proved** that an answer of this function is that of the definition (it can also say that a pair is too close to tell). It was run on the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
 | The numbers for `f32` | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
 
 **The Rust code itself is not proved.** The proofs are about the formulas and the model; the tests tie the Rust to them. The
@@ -92,7 +92,7 @@ python3 docs/how-to-guides/check_contrast.py
 
 This takes the newest version. If your project uses kasane, run `git checkout <commit>` before the Python to check the version
 that you have: the commit is the `rev` in your `Cargo.toml`, or what follows the `#` at kasane in your `Cargo.lock`. A commit
-without this guide has no `check_contrast.py`; stay on the newest version then.
+without this guide has no `check_contrast.py`: go back to the newest version with `git checkout main`.
 
 It needs Python 3.9 or later and nothing else, and ends with an error if a value is wrong. Put your own calculation in place of
 the three functions at its top, or read the files from your language. They are lines of fields separated by spaces, and `#`
@@ -130,7 +130,7 @@ of disk:
 bash formal/check.sh
 ```
 
-Once Lean is there, this took 20 seconds on a machine with 4 cores. It ends with `formal: ok`.
+Once Lean is there, this took about 20 seconds on a machine with 4 cores. It ends with `formal: ok`.
 [formal/README.md](../../formal/README.md) says which theorem belongs to which function, what is proved, and what is only
 assumed. To ask the model about your own pairs of colours:
 
