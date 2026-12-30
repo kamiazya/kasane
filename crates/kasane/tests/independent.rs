@@ -92,6 +92,37 @@ fn the_transfer_of_srgb() {
     near(srgb_to_linear(0.0405), (0.0955_f64 / 1.055).powf(2.4));
     near(linear_to_srgb(0.0031), 0.0031 * 12.92);
     near(linear_to_srgb(0.0032), 1.055 * 0.0032_f64.powf(1.0 / 2.4) - 0.055);
+    // The end itself is of the straight part, and the next number is not. The parts are about 2e-9 apart there in decoding,
+    // and 3e-8 in encoding
+    near(srgb_to_linear(0.04045), 0.04045 / 12.92);
+    near(srgb_to_linear(0.04045_f64.next_up()), (0.09545_f64 / 1.055).powf(2.4));
+    near(linear_to_srgb(0.0031308), 0.0031308 * 12.92);
+    near(
+        linear_to_srgb(0.0031308_f64.next_up()),
+        1.055 * 0.0031308_f64.powf(1.0 / 2.4) - 0.055,
+    );
+}
+
+/// Encoding ends at 0 and at 1.
+#[test]
+fn encoding_is_clamped() {
+    for (outside, end) in [(-0.1, 0.0), (f64::NEG_INFINITY, 0.0), (1.1, 1.0), (f64::INFINITY, 1.0)] {
+        assert!((linear_to_srgb(outside) - end).abs() < 1e-12, "{outside}");
+    }
+}
+
+/// Exactly half way between two steps the higher one is taken. These lights are in the straight part, where the computed
+/// value can be the half to the last bit.
+#[test]
+fn a_half_is_rounded_up() {
+    for (v, step) in [
+        (0.000_151_763_491_774_418_73, 0_u8),
+        (0.000_758_817_458_872_093_7, 2),
+        (0.001_365_871_425_969_768_6, 4),
+    ] {
+        assert_eq!((linear_to_srgb(v) * 255.0).to_bits(), (f64::from(step) + 0.5).to_bits());
+        assert_eq!(LinearRgb { r: v, g: v, b: v }.to_srgb8().g, step + 1);
+    }
 }
 
 /// A colour of the screen is decoded with a table, which must not change a bit.
