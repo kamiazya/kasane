@@ -25,7 +25,7 @@ A hue is an angle, not a colour of its own:
 
 1. **Decode** `s` (0 to 1): `s / 12.92` up to 0.04045, else `((s + 0.055) / 1.055) ^ 2.4`.
 2. **Encode** `v`, clamped to 0 to 1: `12.92 v` up to 0.0031308, else `1.055 v ^ (1 / 2.4) - 0.055`. To a byte: times 255,
-   a half rounded up.
+   a half rounded up. [How exact both ways are, and how to check them](../../docs/how-to-guides/check-linear.md).
 3. **To OKLab**: matrix, cube root, matrix. The cube root keeps the sign.
 4. **Into the gamut**: a linear colour is shown if each component is within -1e-4 to 1 + 1e-4. If an OKLCH colour is not
    shown, its chroma is replaced by the low end of 24 halvings of 0 to `c`; lightness and hue stay. This is a chroma that

@@ -38,6 +38,7 @@
 #[doc = include_str!("../../../README.md")]
 #[doc = include_str!("../../../docs/how-to-guides/check-contrast.md")]
 #[doc = include_str!("../../../docs/how-to-guides/check-background.md")]
+#[doc = include_str!("../../../docs/how-to-guides/check-linear.md")]
 #[doc = include_str!("../../../docs/how-to-guides/move-from-koukan-color.md")]
 struct DocumentDoctests;
 
@@ -191,6 +192,7 @@ macro_rules! precision {
 
             /// Decodes one sRGB value (0 to 1) to linear: `v / 12.92` up to 0.04045, else `((v + 0.055) / 1.055) ^ 2.4`.
             /// Values outside are not clamped: below 0 the straight part of the curve goes on. NaN stays NaN.
+            /// [How exact it is, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-linear.md)
             #[must_use]
             pub fn srgb_to_linear(v: $module) -> $module {
                 if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }

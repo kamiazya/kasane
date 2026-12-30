@@ -17,6 +17,9 @@ text lies within the range, it is 1.
 
 ## 2. Values to compare with
 
+Where a channel of a pixel is half way between two steps, either is the nearest, and programs differ. The table takes the
+worse one, so your own lowest pixel can be a little higher: with every half rounded up, 3.9389 at `#b94600` in the first row.
+
 | Text | Background | At the ends | Lowest of all pixels | `worst_contrast` |
 |---|---|---|---|---|
 | Black | `#ff0000` to `#00ff00` | 5.2520, 15.3040 | **3.9141**, at `#b94500` | 3.9138 |
@@ -50,8 +53,6 @@ What the table shows:
   third row both reach 4.5, and a pixel between them does not, only because of the rounding to 8 bits.
 - **`worst_contrast` is a little lower than the lowest pixel.** It allows for the rounding of each channel, which can go the
   wrong way for all three at once.
-- **Programs can draw the same gradient with other pixels.** Where a channel is half way between two steps, either is the
-  nearest. The table takes the worse one.
 
 ## 3. What you can rely on
 
