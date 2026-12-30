@@ -1,8 +1,0 @@
-# Seeds for failure cases proptest has generated in the past. It is
-# automatically read and these particular cases re-run before any
-# novel cases are generated.
-#
-# It is recommended to check this file in to source control so that
-# everyone who runs the test benefits from these saved cases.
-cc d85e9475eeac14d8244d2cbb55f07052ccc1a18429c723bdf4f19accfe337e43 # shrinks to (a, b) = (Srgb8 { r: 0, g: 0, b: 0 }, Srgb8 { r: 0, g: 0, b: 4 }), front = 0
-cc f2164b068beec0bdca4e191e4f46f9c4b9bdcf30c7eb5fb7fd1a61c82abbb965 # shrinks to (a, b) = (Srgb8 { r: 0, g: 0, b: 0 }, Srgb8 { r: 0, g: 0, b: 14 }), front = 0

@@ -33,7 +33,7 @@ highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio 
   (`darkest`, up to 3e-7). The curve of sRGB is not quite convex, since it steps up by 2.3e-9 at 0.04045: `line` says that this
   is all that is missing. The search is proved for exact numbers. Rounded pixels also lie between the channels of the two ends
   (`light_mono`). `range_contains` has all four bounds, as the Rust puts them together. `darkest` asks for a luminance at every
-  place of the gradient, which only the real numbers have.
+  place of the gradient: the real numbers have it, the rational numbers mostly do not.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
 ([Axioms.lean](KasaneFormal/Axioms.lean)). There is no dependency. `check.sh` also has `leanchecker` look at every proof
