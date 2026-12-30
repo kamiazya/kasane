@@ -1,5 +1,6 @@
-//! Values that do not come from this code: the primaries of Rec. 709, the published digits of `OKLab`, the contrasts of
-//! WCAG, pictures counted by hand, and what the documentation says about ends and about numbers that are not finite.
+//! Values that do not come from this code: the primaries of Rec. 709, the published digits of `OKLab`, the `OKLab` of
+//! another library, the contrasts of WCAG, pictures counted by hand, and what the documentation says about ends and about
+//! numbers that are not finite.
 #![expect(clippy::unreadable_literal, reason = "the digits as published")]
 #![expect(clippy::float_cmp, reason = "exact results")]
 
@@ -46,6 +47,27 @@ fn oklab_of_greys() {
         let lab = Oklab::from(grey);
         assert!((lab.l - grey.luminance().0.cbrt()).abs() < 1e-7, "{lab:?}");
         assert!(lab.a.abs() < 1e-7 && lab.b.abs() < 1e-7, "{lab:?}");
+    }
+}
+
+// The OKLab of another library, ColorAide 8.20 (`Color(hex).convert("oklab")`, ten digits). It goes through XYZ with the
+// matrices of CSS Color 4, which were calculated again with more digits, so the last digits differ: at most 4e-8
+#[test]
+fn oklab_of_another_library() {
+    for (argb, want) in [
+        (0xff_0000, [0.6279553639, 0.2248630684, 0.1258462773]),
+        (0x00_ff00, [0.8664396175, -0.2338875809, 0.1794984452]),
+        (0x00_00ff, [0.4520137182, -0.0324569752, -0.3115281657]),
+        (0xff_ff00, [0.9679827268, -0.0713690829, 0.1985697176]),
+        (0x00_ffff, [0.9053992360, -0.1494439435, -0.0393981922]),
+        (0xff_00ff, [0.7016738591, 0.2745663057, -0.1691560845]),
+        (0x12_3456, [0.3191684224, -0.0233873722, -0.0685761611]),
+        (0xc0_8040, [0.6533536665, 0.0502492400, 0.1006849344]),
+    ] {
+        let lab = Oklab::from(Srgb8::from_argb(argb));
+        for (got, want) in [lab.l, lab.a, lab.b].into_iter().zip(want) {
+            assert!((got - want).abs() < 1e-7, "{argb:06x} {got} {want}");
+        }
     }
 }
 
