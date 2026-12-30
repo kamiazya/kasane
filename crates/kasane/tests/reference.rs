@@ -11,8 +11,9 @@ use std::collections::HashSet;
 
 const REFERENCE: &str = include_str!("../vectors/reference.txt");
 const LIMITS: [f64; 3] = [LARGE_TEXT_AA, TEXT_AA, TEXT_AAA];
-/// The largest error allowed for the linear light of a step. Measured: 4.7e-16 (step 244), about four roundings, since the
-/// power makes the error of its argument 2.4 times as large.
+/// The largest difference allowed for the linear light of a step. Measured on x86-64 Linux: 4.5e-16 (step 244), about four
+/// roundings, since the power makes the error of its argument 2.4 times as large. The value of the file is rounded to `f64`
+/// too, so the light itself is off by at most 5.6e-16.
 const LIGHT_ERROR: f64 = 5e-16;
 
 fn records(kind: &str, count: usize) -> Vec<Vec<&'static str>> {
@@ -41,7 +42,7 @@ fn the_light_of_each_step() {
     }
 }
 
-/// `verdict_right` in `formal/KasaneFormal/Srgb.lean`. Most of the pairs are the nearest to a limit that exist.
+/// `verdict_of_colors` in `formal/KasaneFormal/Srgb.lean`. Most of the pairs are the nearest to a limit that exist.
 #[test]
 fn whether_a_pair_reaches_a_limit() {
     for row in records("contrast", 189) {
@@ -56,7 +57,7 @@ fn whether_a_pair_reaches_a_limit() {
 /// Every pair of colours so near to a limit that `f64` could answer wrongly is in the file, where the test above compares
 /// its answer. So the answer is right for all pairs of colours.
 ///
-/// How near that is: a luminance is off by at most `LIGHT_ERROR` and the roundings of three weights, three products and two
+/// How near that is: a luminance is off by at most the error of the light and the roundings of three weights, three products and two
 /// sums, together less than 1e-15. For a limit `t`, `lighter + 0.05 - t (darker + 0.05)` is then off by less than
 /// `(1 + t) 1e-15`, at most 8e-15, and the last steps add less than 1e-15.
 #[test]
@@ -83,6 +84,45 @@ fn every_pair_near_a_limit_is_compared() {
             }
         }
         assert!(near > 0, "the search finds the pairs of the file");
+    }
+}
+
+/// How often `f32` answers wrongly, for `SPEC.md`. Counts the pairs near a limit. A luminance of `f32` is off by less
+/// than 3e-7 (checked here), which can matter up to (7 + 1) * 3e-7 away, and the roundings of the ratio add less than 6e-7:
+/// `cargo test --release -p kasane --test reference -- --ignored --nocapture in_f32`
+#[test]
+#[ignore = "takes long, and says nothing about the library that can break"]
+fn wrong_answers_in_f32() {
+    const NEAR: f64 = 3e-6;
+    let mut all: Vec<_> = (0..1 << 24)
+        .map(|c| {
+            let c = Srgb8::from_argb(c);
+            (LinearRgb::from(c).luminance(), single::LinearRgb::from(c).luminance())
+        })
+        .collect();
+    assert!(all.iter().all(|(l, single)| (f64::from(single.0) - l.0).abs() < 3e-7));
+    all.sort_by(|a, b| a.0.0.total_cmp(&b.0.0));
+    for (limit, single_limit) in LIMITS.into_iter().zip([3.0_f32, 4.5, 7.0]) {
+        let (mut from, mut wrong, mut farthest) = (0, 0_u32, 0.0_f64);
+        for (dark, single_dark) in &all {
+            let wanted = limit * (dark.0 + 0.05) - 0.05;
+            while from < all.len() && all[from].0.0 < wanted - NEAR {
+                from += 1;
+            }
+            for (l, single_l) in all[from..].iter().take_while(|(l, _)| l.0 <= wanted + NEAR) {
+                let ratio = dark.contrast_ratio(*l);
+                if (ratio >= limit) != (single_dark.contrast_ratio(*single_l) >= single_limit) {
+                    wrong += 1;
+                    farthest = farthest.max((ratio - limit).abs());
+                }
+            }
+        }
+        // Of the 2^24 (2^24 - 1) / 2 pairs of two colours
+        println!(
+            "{limit}: {wrong} pairs, one in {:.3e}, up to {farthest:.2e} away",
+            2_f64.powi(47) / f64::from(wrong)
+        );
+        assert!(farthest < 4e-6);
     }
 }
 

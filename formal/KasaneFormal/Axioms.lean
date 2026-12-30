@@ -46,4 +46,7 @@ namespace KasaneFormal
 /-- info: 'KasaneFormal.verdict_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms verdict_right
 
+/-- info: 'KasaneFormal.verdict_of_colors' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms verdict_of_colors
+
 end KasaneFormal

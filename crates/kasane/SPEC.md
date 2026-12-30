@@ -35,7 +35,8 @@ A hue is an angle, not a colour of its own:
    chroma, and the colour is black or a few steps from it.
 5. **Relative luminance and contrast**: those of WCAG 2.2, from linear values: `0.2126 r + 0.7152 g + 0.0722 b`, and
    `(lighter + 0.05) / (darker + 0.05)`. Whether two colours of the screen reach 3, 4.5 or 7 is right in 64 bits for every
-   pair. In 32 bits it is wrong for about one pair in twenty million, all within 4e-6 of the limit: decide in 64 bits.
+   pair (tested on x86-64 and ARM Linux). In 32 bits it is wrong for one pair in 17 million (3), 26 million (4.5) or 59
+   million (7), all with a ratio within 4e-6 of the limit: decide in 64 bits.
 6. **Distance in OKLab**: the root of the sum of the squares of the three differences.
 7. **Hues of a picture**: bins of equal width from 0 degrees. A colour counts if its chroma is at least a given value and
    its lightness is in a given range, the ends included. A hue is an angle: -30 and 330 are the same. The main hues are the

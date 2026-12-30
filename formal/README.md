@@ -14,7 +14,8 @@ use, build or test kasane.**
 
 ## Proved
 
-About the definitions above, in every linearly ordered field, so for rational and for real numbers:
+About the definitions above, in every linearly ordered field, so for the real numbers, and **for luminances of 0 or more** (the
+highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio can be less than 1.
 
 - The ratio does not depend on the order of the two colours, is at least 1, grows with the lighter luminance, falls with the
   darker one, and is highest, 21, for black and white (`ratio_comm`, `one_le_ratio`, `ratio_mono_light`, `ratio_anti_dark`,
@@ -24,7 +25,8 @@ About the definitions above, in every linearly ordered field, so for rational an
 - All of this but the number 21 **also holds when each step is rounded**, if the rounding keeps the order, and keeps 1 and the
   constant that is added (`Arithmetic`).
 - The linear light of the 256 steps lies between bounds 1e-30 apart (`low_bounds`), and an answer of `verdict` is the answer
-  of the standard (`verdict_right`). The power 2.4 is `y ^ 5 = x ^ 12`, so no real numbers are calculated.
+  of the standard (`verdict_of_colors`). The power 2.4 is said as `y ^ 5 = x ^ 12`, so no real numbers are calculated. Most
+  steps have no such `y` among the rational numbers: these two theorems are about the real ones.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
 ([Axioms.lean](KasaneFormal/Axioms.lean)). There is no dependency.
@@ -36,7 +38,8 @@ random luminances. Every pair of 8-bit colours so near to a limit that `f64` cou
 
 ## Assumed
 
-- That `f32` and `f64` round as `Arithmetic` asks. IEEE 754 says so for sums and quotients.
+- That `f32` and `f64` round as `Arithmetic` asks. IEEE 754 says so for sums and quotients that are neither NaN nor infinite.
+- That `powf` is as exact elsewhere as on the x86-64 and ARM Linux of the CI, where the tests run.
 - That the definitions are those of the standard: read `ratio`, `straight`, `IsLinear` and `IsLuminance`. A wrong digit both
   here and in the Rust would agree; `crates/kasane/tests/independent.rs` compares the digits with other sources.
 - The compiler of Lean, for the numbers in `vectors/reference.txt`.

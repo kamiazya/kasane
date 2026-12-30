@@ -246,5 +246,21 @@ theorem verdict_right {tenths a b : Nat} (ht : 10 ≤ tenths) {x y : α} (hx0 : 
     · simp only [Option.some.injEq] at h; subst h
       simp only [Bool.false_eq_true, false_iff]
       grind
+
+/-- From the standard to the answer: `x` and `y` are the relative luminances of two colours of 8 bits a channel, as the
+standard defines them. An answer of `verdict` then says whether their contrast ratio reaches the limit. -/
+theorem verdict_of_colors {r g b r' g' b' tenths : Nat} {x y : α} (hx : IsLuminance r g b x) (hy : IsLuminance r' g' b' y)
+    (hr : r < 256) (hg : g < 256) (hb : b < 256) (hr' : r' < 256) (hg' : g' < 256) (hb' : b' < 256)
+    (ht : 10 ≤ tenths) {answer : Bool}
+    (h : verdict tenths (lowLuminance r g b) (lowLuminance r' g' b') = some answer) :
+    answer = true ↔ (tenths : α) / 10 ≤ ratio id (1 / 20) x y := by
+  have hu : (0 : α) < 10000 * (unit : α) := by have := numeral_pos (α := α) unit (by decide); grind
+  have pos : ∀ {l : α} (n : Nat), (n : α) ≤ l * (10000 * (unit : α)) → 0 ≤ l := by
+    intro l n h
+    have : (0 : α) ≤ (n : α) := OrderedRing.natCast_nonneg
+    exact le_of_mul_le_mul hu (by grind)
+  have hx' := luminance_bounds hr hg hb hx
+  have hy' := luminance_bounds hr' hg' hb' hy
+  exact verdict_right ht (pos _ hx'.1) (pos _ hy'.1) hx' hy' h
 end
 end KasaneFormal
