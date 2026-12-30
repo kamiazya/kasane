@@ -102,8 +102,9 @@ the `f64` of this crate on a GPU, so with the source of the vectors.
 
 ## Vectors
 
-One record a line, separated by spaces. `#` starts a comment. Write them again with
-`cargo run --release -p kasane --example vectors`.
+`vectors/color.txt` has one record a line, separated by spaces. `#` starts a comment. Write it again with
+`cargo run --release -p kasane --example vectors`. The records of `vectors/reference.txt` are others: comments in that file
+explain them, and `formal/generate.sh` writes it.
 
 | Record | Fields |
 |---|---|
