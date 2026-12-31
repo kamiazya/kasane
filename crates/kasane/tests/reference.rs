@@ -34,6 +34,7 @@ fn light(c: Srgb8) -> f64 {
 /// `low_bounds` in `formal/KasaneFormal/Srgb.lean`: the light lies between the number of the file and the next one of 30
 /// decimals. The function is near to it. The table in `src/srgb_steps.rs` has the nearest number of its type: both ends are
 /// rounded to it, a tie to the even one, and so is all that lies between them.
+/// Properties: K3
 #[test]
 fn the_light_of_each_step() {
     for (step, row) in records("light", 256).iter().enumerate() {
@@ -66,6 +67,7 @@ fn grey(v: u8) -> Srgb8 {
 
 /// The light of each step in `f32`, and the way back in both. The largest difference of the function in `f32` was 1.9e-7 on
 /// x86-64 Linux.
+/// Properties: K3
 #[test]
 fn each_step_and_back() {
     for (step, row) in (0..=u8::MAX).zip(records("light", 256)) {
@@ -98,6 +100,7 @@ fn the_nearest_step() {
 }
 
 /// `verdict_of_colors` in `formal/KasaneFormal/Srgb.lean`. Most of the pairs are the nearest to a limit that exist.
+/// Properties: K4, K5
 #[test]
 fn whether_a_pair_reaches_a_limit() {
     for row in records("contrast", 189) {
@@ -120,6 +123,7 @@ fn whether_a_pair_reaches_a_limit() {
 /// A pair that does not reach a limit does not reach it either when one of its luminances is off by `OUTSIDE`, the most that
 /// `tests/wcag22.rs` allows a pixel to be outside `LuminanceRange::of_srgb_gradient`. So if the worst contrast of a colour of
 /// the screen on that range reaches a limit, the contrast with each such pixel does.
+/// Properties: K4, K5
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
 fn every_pair_of_colours() {
@@ -250,6 +254,7 @@ fn wrong_answers_in_f32() {
 proptest! {
     /// `ratio_comm`, `one_le_ratio`, `ratio_mono_light`, `ratio_anti_dark` and `ratio_le_black_white` in
     /// `formal/KasaneFormal/Contrast.lean`. They hold for rounded results too, so nothing is allowed for errors.
+    /// Properties: K1
     #[test]
     fn contrast_follows_the_order(mut l in any::<[u32; 3]>().prop_map(|l| l.map(|v| f64::from(v) / f64::from(u32::MAX)))) {
         l.sort_by(f64::total_cmp);

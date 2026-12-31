@@ -51,6 +51,7 @@ proptest! {
     }
 
     /// A brighter channel is a brighter colour, and the contrast is 1 to 21 in either order.
+    /// Properties: K1, K4
     #[test]
     fn luminance_rises_with_each_channel(color in screen(), other in screen(), channel in 0..3_usize) {
         let light = |c: Srgb8| LinearRgb::from(c).luminance();

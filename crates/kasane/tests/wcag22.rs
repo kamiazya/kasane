@@ -69,6 +69,7 @@ fn contains(bound: LuminanceRange, real: LuminanceRange) -> bool {
 
 /// Three channels are half way between two steps just at the darkest place, so the pixel is as dark as the bound, and in `f64`
 /// even darker in the last digit.
+/// Properties: K6
 #[test]
 fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
     for (a, b, middle) in [
@@ -156,6 +157,7 @@ fn the_most_a_pixel_is_outside() {
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(3000))]
+    /// Properties: K2, K6
     #[test]
     fn the_range_contains_the_drawn_gradient((a, b) in ends(), front in any::<u32>()) {
         let bound = LuminanceRange::of_srgb_gradient(a, b);
@@ -172,6 +174,7 @@ proptest! {
 }
 
 /// Values from the standard and by hand, not from this code.
+/// Properties: K2, K6
 #[test]
 fn worst_contrasts_by_hand() {
     let [black, grey, white, red, green] = [0, 0x77_7777, 0xff_ffff, 0xff_0000, 0x00_ff00].map(Srgb8::from_argb);
@@ -195,6 +198,7 @@ fn worst_contrasts_by_hand() {
     assert_eq!(limits, [4.5, 3.0, 7.0, 4.5, 3.0]);
 }
 
+/// Properties: K2, K6
 #[test]
 fn ends_and_known_values() {
     let [red, green] = [0xff_0000, 0x00_ff00].map(Srgb8::from_argb);
