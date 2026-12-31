@@ -104,6 +104,9 @@ impl Srgb8 {
     /// This colour with the opacity `alpha` (0 to 1, clamped; NaN is 0) over an opaque one, mixed in the encoded values as
     /// browsers and most toolkits do, not in linear light. A half is rounded up.
     ///
+    /// An opacity such as 0.01 is not exact in `f64`, so what is a half by hand can come out one step lower: 14 over 164 with
+    /// 0.01 gives 162. With a multiple of 1/256, every half is rounded up.
+    ///
     /// The result is rounded, so it cannot be an end of [`wcag22::LuminanceRange::of_srgb_gradient`].
     #[must_use]
     pub fn over_encoded(self, alpha: f64, under: Self) -> Self {
@@ -364,7 +367,7 @@ macro_rules! precision {
 
 precision!(
     /// In `f32`, for many pixels or to follow a shader. For every colour of the screen, `OKLab` is within 1e-6 of
-    /// [`mod@crate::f64`] (all 16,777,216 were compared on x86-64 Linux). Outside the gamut it can be further away.
+    /// [`mod@crate::f64`] (the tests compare all 16,777,216). Outside the gamut it can be further away.
     #[expect(clippy::excessive_precision, reason = "the same literals in both precisions")]
     f32
 );

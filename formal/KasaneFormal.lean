@@ -1,1 +1,2 @@
-import KasaneFormal.Axioms
+import KasaneFormal.Gradient
+import KasaneFormal.Srgb

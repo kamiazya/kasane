@@ -18,8 +18,10 @@ A hue is an angle, not a colour of its own:
   its last bit: after 100 turns, OKLab was up to 4e-6 away from that of the angle within one turn in 32 bits (360 hues
   with `l` 0.7 and `c` 0.1), after 100,000 turns 7.1e-3, which is another colour. In 64 bits it was 7e-12 after 100,000 turns.
 - **A grey is known by its chroma, not by its hue.** The hue computed for a grey has no meaning. Of the 16,777,216 colours of
-  the screen, the 256 greys have a chroma of at most 3.8e-8 (2.7e-7 in 32 bits), and every other colour at least 1.05e-3
-  (`feffff`). So any limit between, such as 1e-4, tells them apart. What still looks grey is up to the application.
+  the screen, the 256 greys have a chroma of at most 3.8e-8 (1e-6 in 32 bits), and every other colour at least 1.05e-3
+  (`feffff`); `tests/exhaustive.rs` tries all. So any limit between, such as 1e-4, tells them apart. In 32 bits the chroma of a
+  grey depends on the last bit of the cube root: it was at most 2.7e-7 where it was measured, on x86-64 Linux with Rust 1.97.1,
+  and can be higher with another cube root. What still looks grey is up to the application.
 
 ## Steps
 
@@ -53,7 +55,8 @@ A hue is an angle, not a colour of its own:
    of bins to one taken before it. The mean chroma and the share of a main hue are those of its bin and of the bins up to a
    given number away, each bin once. The share is of all colours, also those that do not count.
 8. **A translucent colour over an opaque one**, in the encoded values: each channel is `top alpha + under (1 - alpha)`, a half
-   rounded up. The alpha is clamped to 0 to 1.
+   rounded up. The alpha is clamped to 0 to 1. An alpha such as 0.01 is not exact in 64 bits, and what is a half by hand can
+   then come out one step lower (14 over 164: 162, not 163). For a multiple of 1/256 every half is rounded up.
 9. **Worst contrast on a background of many colours**: the contrast of a luminance with the nearer end of the range of the
    background, and 1 within the range. For a gradient in the encoded values the range is wide enough for the rounding to 8
    bits: from the lowest luminance on the way (60 steps of a ternary search) with every channel half a step lower, to that of
@@ -127,8 +130,8 @@ repository, are others: [its README](../../test-vectors/README.md) explains them
 - Packed colours are six hexadecimal digits, without the alpha; in `grid` they have the alpha `0xff`.
 - **Packed colours and bins are exact.** Other numbers are within the tolerance. The hue of a grey is not compared: it is
   the direction of a rounding error.
-- **In 32-bit arithmetic** OKLab is within 1e-6 for every colour of the screen (all 16,777,216 were compared on x86-64 Linux;
-  the tests repeat 5,832). Packed colours are within one step of a channel for all 1,490,760 colours of `grid`. More was
+- **In 32-bit arithmetic** OKLab is within 1e-6 for every colour of the screen (`tests/exhaustive.rs`
+  compares all 16,777,216). Packed colours are within one step of a channel for all 1,490,760 colours of `grid`. More was
   found only where a hue leaves the gamut and enters it again (step 4). If the chroma, or one that the halvings try,
   is at a border of the gamut on such a hue, the last bits decide between two chromas far apart. The largest differences
   found there were 49 steps for blue (`l` 0.4514, `c` 0.31300265052579207, `h` 264.029) and 5 for nearly black colours
@@ -149,6 +152,7 @@ of its luminance as its lightness; the contrasts that WCAG names; and hues of pi
 `tests/wcag22.rs` does so for the worst contrast, with values by hand and with all pixels of random gradients.
 `tests/reference.rs` compares the luminance and the contrast with a model whose answers are proved
 ([formal/](../../formal/README.md)).
+`tests/exhaustive.rs` tries every colour of the screen, and every mix with an opacity that is a multiple of 1/256.
 `tests/properties.rs` tries what holds for every input, such as the way there and back, on random ones.
 
 ### Changes of the last digits

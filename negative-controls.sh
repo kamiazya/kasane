@@ -51,6 +51,8 @@ cpu_controls=(
     "reference-table-f32|$C/srgb_steps.rs|s/0.2158605,/0.21586052,/|kasane|reference|the_light_of_each_step"
     "reference-order|$C/lib.rs|s/(self.0.max(other.0) + 0.05)/(self.0 + 0.05)/|kasane|reference|contrast_follows_the_order whether_a_pair_reaches_a_limit"
     "over-round|$C/lib.rs|s/(1.0 - alpha) + 0.5).floor()/(1.0 - alpha)).floor()/|kasane|wcag22|ends_and_known_values"
+    "exhaustive-chroma|$C/lib.rs|s/2.4285922050/2.4285922150/|kasane|exhaustive|every_colour_of_the_screen"
+    "exhaustive-half|$C/lib.rs|s/(1.0 - alpha) + 0.5).floor()/(1.0 - alpha)).round_ties_even()/|kasane|exhaustive|a_half_of_a_mix_is_rounded_up"
     "screen-wgsl-oklab|$CG/from_oklab.wgsl|s/0.2158037573/0.2158037574/|kasane|wgsl|the_shaders_have_the_digits_of_the_rust"
     "screen-wgsl-curve|$CG/linear_to_srgb.wgsl|s/0.0031308/0.003131/|kasane|wgsl|the_shaders_have_the_digits_of_the_rust"
     "properties-circle|$C/hue.rs|s/d.min(bins - d)/d/|kasane|properties|turning_a_picture_turns_its_main_hues"

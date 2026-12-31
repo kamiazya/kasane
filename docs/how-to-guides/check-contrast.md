@@ -71,7 +71,8 @@ How this is known:
 | The linear light of the 256 steps | A model with proved bounds gives each to 30 decimals. The Rust is **tested on all 256** |
 | The luminance and the ratio within 1e-9, in `f64` | From the 256 steps, whose errors are below 1e-15, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
 | Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has a function for this, and it is **proved** that an answer of this function is that of the definition (it can also say that a pair is too close to tell). It was run on the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
-| The numbers for `f32` | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
+| The luminance within 3e-7, in `f32` | **Tested** on all colours, against `f64` |
+| How many pairs `f32` gets wrong | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
 
 **The Rust code itself is not proved.** The proofs are about the formulas and the model; the tests tie the Rust to them. The
 tests run on x86-64 and ARM Linux. No other system was tried.
@@ -118,7 +119,7 @@ folder, this works whatever your version is, and leaves your default as it is:
 
 ```sh
 rustup toolchain install 1.97.1 --profile minimal
-cargo +1.97.1 test --release -p kasane --test reference --test independent --test wcag22
+cargo +1.97.1 test --release -p kasane --test reference --test independent --test wcag22 --test exhaustive
 ```
 
 To try a property of your own, add a test to `crates/kasane/tests/reference.rs`: `contrast_follows_the_order` there is one on
