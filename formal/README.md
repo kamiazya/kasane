@@ -5,14 +5,17 @@ so that the tests of the Rust code have answers to compare with that do not come
 use, build or test kasane.** To check a contrast ratio, start with
 [this guide](../docs/how-to-guides/check-contrast.md); most of it needs no Lean.
 
-| | Here | In Rust | Compared by (`crates/kasane/tests/`) |
-|---|---|---|---|
-| Contrast ratio | `ratio` in [Contrast.lean](KasaneFormal/Contrast.lean) | `Luminance::contrast_ratio` | `contrast_follows_the_order` in `reference.rs` |
-| Worst contrast on a background | `worst` | `LuminanceRange::worst_contrast` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
-| Linear light of a step | `IsLinear`, `low` in [Srgb.lean](KasaneFormal/Srgb.lean) | `srgb_to_linear` | `the_light_of_each_step` in `reference.rs` |
-| Relative luminance | `IsLuminance`, `lowLuminance` | `LinearRgb::luminance` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
-| Does it reach 3, 4.5 or 7? | `verdict` | `contrast_ratio(..) >= limit` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
-| Luminances of a gradient | `mix`, `search` in [Gradient.lean](KasaneFormal/Gradient.lean), `IsCurve` in [Curve.lean](KasaneFormal/Curve.lean) | `LuminanceRange::of_srgb_gradient` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
+| ID | | Here | In Rust | Compared by (`crates/kasane/tests/`) |
+|---|---|---|---|---|
+| K1 | Contrast ratio | `ratio` in [Contrast.lean](KasaneFormal/Contrast.lean) | `Luminance::contrast_ratio` | `contrast_follows_the_order` in `reference.rs` |
+| K2 | Worst contrast on a background | `worst` | `LuminanceRange::worst_contrast` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
+| K3 | Linear light of a step | `IsLinear`, `low` in [Srgb.lean](KasaneFormal/Srgb.lean) | `srgb_to_linear` | `the_light_of_each_step` in `reference.rs` |
+| K4 | Relative luminance | `IsLuminance`, `lowLuminance` | `LinearRgb::luminance` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
+| K5 | Does it reach 3, 4.5 or 7? | `verdict` | `contrast_ratio(..) >= limit` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
+| K6 | Luminances of a gradient | `mix`, `search` in [Gradient.lean](KasaneFormal/Gradient.lean), `IsCurve` in [Curve.lean](KasaneFormal/Curve.lean) | `LuminanceRange::of_srgb_gradient` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
+
+A test names the IDs of the rows it checks in a line `/// Properties: K1` of its documentation. IDs are never reused: a
+property that is dropped keeps its row, with the reason.
 
 ## Proved
 

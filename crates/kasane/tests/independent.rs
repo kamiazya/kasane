@@ -24,6 +24,7 @@ fn inverse(m: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
 
 // The Y of each primary of Rec. 709 is its share of the luminance of white. Calculated from the chromaticities of the
 // primaries and of the white D65; WCAG has the weights with four digits
+/// Properties: K4
 #[test]
 fn the_weights_of_the_luminance() {
     let primaries = [[0.64, 0.30, 0.15], [0.33, 0.60, 0.06], [0.03, 0.10, 0.79]]; // x, y and z of red, green and blue
@@ -85,6 +86,7 @@ fn f32_is_near_f64() {
 }
 
 // The formulas of IEC 61966-2-1 on both sides of the two ends of the straight part
+/// Properties: K3
 #[test]
 fn the_transfer_of_srgb() {
     let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} {b}");
@@ -165,6 +167,7 @@ fn compare_with_light(m: u64, e: u32, step: u8) -> Ordering {
 
 /// Each number of the table in `src/srgb_steps.rs` is the nearest of its type to the light: the light lies between the
 /// middles to the two numbers beside it. It is never just in the middle, so no tie is decided.
+/// Properties: K3
 #[test]
 fn every_step_of_a_channel_is_decoded_to_the_nearest_number() {
     // m and e of a positive number m 2^-e, from its bits
@@ -213,6 +216,7 @@ fn every_step_of_a_channel_is_decoded_to_the_nearest_number() {
 }
 
 // Black on white is 21; the lightest greys on white with a contrast of 4.5 and of 3, which guides to WCAG name
+/// Properties: K1, K5
 #[test]
 fn contrasts_of_wcag() {
     let on_white = |grey: u32| {
@@ -632,6 +636,7 @@ fn the_digits_of_the_matrices() {
 
 // A caller may rely on the bits of the luminance: red and green are added first. With the other order these inputs give
 // another last bit
+/// Properties: K4
 #[test]
 fn the_order_of_the_sum_of_the_luminance() {
     let [r, g, b] = [0.1_f32, 0.3, 0.2];
