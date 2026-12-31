@@ -88,13 +88,73 @@ fn whether_a_pair_reaches_a_limit() {
     }
 }
 
-/// Every pair of colours so near to a limit that `f64` could answer wrongly is in the file, where the test above compares
-/// its answer. So the answer is right for all pairs of colours. This is not proved as a whole. It rests on the proved
-/// answers of the file, on this search through all colours, and on the estimate below, which was made by hand.
+/// Whether two colours reach a limit is right in `f64` for all pairs of the colours of the screen, and each luminance is
+/// within 1e-15. The model decides every pair: it bounds the luminances with integers (`low_bounds` and `luminance_bounds`
+/// in `formal/KasaneFormal/Srgb.lean`), and answers as `verdict` does. The same integers are worked out here.
 ///
-/// How near is too near: a luminance is off by at most the error of the light and the roundings of three weights, three
-/// products and two sums, together less than 1e-15. For a limit `t`, `lighter + 0.05 - t (darker + 0.05)` is then off by
-/// less than `(1 + t) 1e-15`, at most 8e-15, and the last steps add less than 1e-15.
+/// Not every pair is tried in `f64`. For a darker colour, the lighter ones that reach the limit are those from some place on
+/// in the order of the luminance. A ratio of rounded numbers never falls when the lighter one rises, as IEEE 754 rounds. So
+/// the lowest of them answers for all of them, and the highest of the others for the others.
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow without optimization")]
+fn every_pair_of_colours() {
+    // The light of each step in units of 1e-30, rounded down. The luminance is `low` to `low + WIDTH`, in units of 1e-34
+    const WIDTH: u128 = 10_000;
+    const FLARE: u128 = 500 * 10_u128.pow(30);
+    let steps: Vec<u128> = records("light", 256)
+        .iter()
+        .map(|row| {
+            let (whole, decimals) = row[1].split_once('.').unwrap();
+            assert_eq!(decimals.len(), 30);
+            format!("{whole}{decimals}").parse().unwrap()
+        })
+        .collect();
+    let low = |c: u32| {
+        let [_, r, g, b] = c.to_be_bytes().map(|v| steps[usize::from(v)]);
+        2126 * r + 7152 * g + 722 * b
+    };
+    let mut colours: Vec<u32> = (0..1 << 24).collect();
+    colours.sort_unstable_by_key(|&c| low(c));
+    let lights: Vec<f64> = colours.iter().map(|&c| light(Srgb8::from_argb(c))).collect();
+    for (&c, l) in colours.iter().zip(&lights) {
+        #[expect(clippy::cast_precision_loss, reason = "the nearest f64 is meant")]
+        let want = low(c) as f64 / 1e34;
+        assert!((l - want).abs() < 1e-15, "{c:06x}: {l} {want}");
+    }
+    let mut lowest_from = lights.clone();
+    for i in (1..lights.len()).rev() {
+        lowest_from[i - 1] = lowest_from[i - 1].min(lowest_from[i]);
+    }
+
+    for (limit, tenths) in LIMITS.into_iter().zip([30, 45, 70]) {
+        let reaches = |light: u128, dark: u128| 10 * (light + FLARE) >= tenths * (dark + FLARE);
+        // `highest` is that of the colours before `from`
+        let (mut from, mut highest) = (0, 0.0_f64);
+        for (&dark, &l) in colours.iter().zip(&lights) {
+            while from < colours.len() && !reaches(low(colours[from]), low(dark) + WIDTH) {
+                highest = highest.max(lights[from]);
+                from += 1;
+            }
+            assert!(
+                !reaches(low(colours[from - 1]) + WIDTH, low(dark)),
+                "{limit}: the model cannot tell"
+            );
+            assert!(
+                Luminance(highest).contrast_ratio(Luminance(l)) < limit,
+                "{limit}: {dark:06x}"
+            );
+            if let Some(&lowest) = lowest_from.get(from) {
+                assert!(
+                    Luminance(lowest).contrast_ratio(Luminance(l)) >= limit,
+                    "{limit}: {dark:06x}"
+                );
+            }
+        }
+    }
+}
+
+/// The file has every pair whose lighter colour is within about 5e-14 of the luminance that just reaches a limit, for
+/// programs that try only its pairs.
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
 fn every_pair_near_a_limit_is_compared() {
