@@ -28,7 +28,7 @@ fn the_tests_use_the_numbers_of_the_page() {
         let (name, [.., file, test]) = (quoted[0], &quoted[..]) else {
             panic!("no test: {line}")
         };
-        assert!(limit(name) > 0.0, "{line}");
+        assert!(limit(name) > 0.0 && limit(name).is_finite(), "{line}");
         assert!(
             line.contains("| Every value: ") || line.contains("| Samples: "),
             "{line}"

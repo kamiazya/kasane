@@ -228,7 +228,8 @@ fn wrong_answers_in_f32() {
             (LinearRgb::from(c).luminance(), single::LinearRgb::from(c).luminance())
         })
         .collect();
-    assert!(all.iter().all(|(l, single)| (f64::from(single.0) - l.0).abs() < 3e-7));
+    let off = limit("luminance-f32");
+    assert!(all.iter().all(|(l, single)| (f64::from(single.0) - l.0).abs() < off));
     all.sort_by(|a, b| a.0.0.total_cmp(&b.0.0));
     for (limit, single_limit) in LIMITS.into_iter().zip([3.0_f32, 4.5, 7.0]) {
         let (mut from, mut wrong, mut farthest) = (0, 0_u32, 0.0_f64);

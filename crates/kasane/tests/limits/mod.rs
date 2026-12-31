@@ -1,4 +1,4 @@
-//! Reads the largest differences allowed from the page that promises them, so the tests and the page agree.
+//! Reads the largest differences allowed from the page that lists them, so the tests and the page agree.
 
 /// The page for users. Its table has one line for each comparison.
 pub const ACCURACY: &str = include_str!("../../../../docs/reference/accuracy.md");
