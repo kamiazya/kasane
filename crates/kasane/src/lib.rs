@@ -43,6 +43,7 @@
 struct DocumentDoctests;
 
 pub mod hue;
+mod srgb_steps;
 pub mod wcag22;
 pub mod wgsl;
 
@@ -126,7 +127,7 @@ macro_rules! precision {
         $(#[$meta])*
         pub mod $module {
             use crate::Srgb8;
-            use std::sync::LazyLock;
+            use crate::srgb_steps::$module::STEPS;
 
             /// Linear red, green and blue: 0 to 1 within the gamut of the screen, and defined outside it.
             #[derive(Clone, Copy, Debug, PartialEq)]
@@ -239,7 +240,7 @@ macro_rules! precision {
                 ///
                 /// Compare it with a limit in `f64`, and not rounded: 4.48 does not reach 4.5. In `f64` the answer for 3, 4.5
                 /// and 7 is right for every pair of colours of the screen, tested against a model with proved bounds. In
-                /// `f32` up to one pair in 17 million is wrong, all next to a limit.
+                /// `f32` up to one pair in 31 million is wrong, all next to a limit.
                 /// [How this is known, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-contrast.md)
                 #[must_use]
                 pub fn contrast_ratio(self, other: Self) -> $module {
@@ -248,17 +249,11 @@ macro_rules! precision {
             }
 
             impl From<Srgb8> for LinearRgb {
+                // Without the attribute, a program built without link-time optimization calls this for every pixel. Keep it as
+                // small as a table look-up: anything done only once, such as filling the table, would be inlined with it
+                #[inline]
                 fn from(v: Srgb8) -> Self {
-                    // The 256 values of a channel, computed at the first use: the same bits as computing each one
-                    static STEPS: LazyLock<[$module; 256]> = LazyLock::new(|| {
-                        let mut steps = [0.0; 256];
-                        for (v, step) in (0..=u8::MAX).zip(&mut steps) {
-                            *step = srgb_to_linear($module::from(v) / 255.0);
-                        }
-                        steps
-                    });
-                    let steps = &*STEPS;
-                    let [r, g, b] = [v.r, v.g, v.b].map(|v| steps[usize::from(v)]);
+                    let [r, g, b] = [v.r, v.g, v.b].map(|v| STEPS[usize::from(v)]);
                     Self { r, g, b }
                 }
             }
@@ -377,6 +372,6 @@ precision!(
     f32
 );
 precision!(
-    /// In `f64`, the reference: the shared vectors are its values.
+    /// In `f64`, the reference: the shared vectors are its values, within their tolerance.
     f64
 );

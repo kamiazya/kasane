@@ -9,7 +9,7 @@ use kasane::{
     f64::{Degrees, LinearRgb, Luminance, Oklab, Oklch, linear_to_srgb, srgb_to_linear},
     hue::{ChromaticRange, HueHistogram, MainHue, MainHueOptions},
 };
-use std::num::NonZeroU16;
+use std::{cmp::Ordering, num::NonZeroU16};
 
 fn mul(m: [[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     m.map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
@@ -125,27 +125,89 @@ fn a_half_is_rounded_up() {
     }
 }
 
-/// A colour of the screen is decoded with a table, which must not change a bit.
+/// Compares `m 2^-e` with the light of a step, by whole numbers alone. With `x = (200 step + 2805) / 53805` the light is
+/// `x ^ 2.4`, so the comparison is that of the 5th power of the number with the 12th of `x`; in the straight part the light
+/// is `5 step / 16473`.
+fn compare_with_light(m: u64, e: u32, step: u8) -> Ordering {
+    // The product of factors, as digits to the base 2^32, the lowest first
+    let product = |factors: &[(u64, u32)]| {
+        let mut digits = vec![1_u32];
+        for &(factor, times) in factors {
+            for _ in 0..times {
+                let mut carry = 0_u128;
+                for digit in &mut digits {
+                    carry += u128::from(*digit) * u128::from(factor);
+                    *digit = u32::try_from(carry & 0xffff_ffff).unwrap();
+                    carry >>= 32;
+                }
+                while carry > 0 {
+                    digits.push(u32::try_from(carry & 0xffff_ffff).unwrap());
+                    carry >>= 32;
+                }
+            }
+        }
+        while digits.last() == Some(&0) {
+            digits.pop();
+        }
+        digits
+    };
+    let step = u64::from(step);
+    let (left, right) = if step <= 10 {
+        (product(&[(m, 1), (16473, 1)]), product(&[(5 * step, 1), (2, e)]))
+    } else {
+        let x = 200 * step + 2805;
+        (product(&[(m, 5), (53805, 12)]), product(&[(x, 12), (2, 5 * e)]))
+    };
+    left.len()
+        .cmp(&right.len())
+        .then_with(|| left.iter().rev().cmp(right.iter().rev()))
+}
+
+/// Each number of the table in `src/srgb_steps.rs` is the nearest of its type to the light: the light lies between the
+/// middles to the two numbers beside it. It is never just in the middle, so no tie is decided.
 #[test]
-fn every_step_of_a_channel_is_decoded_as_by_the_function() {
+fn every_step_of_a_channel_is_decoded_to_the_nearest_number() {
+    // m and e of a positive number m 2^-e, from its bits
+    let double_parts = |v: f64| {
+        (
+            v.to_bits() % (1 << 52) + (1 << 52),
+            1075 - u32::try_from(v.to_bits() >> 52).unwrap(),
+        )
+    };
+    let single_parts = |v: f32| {
+        (
+            u64::from(v.to_bits() % (1 << 23) + (1 << 23)),
+            150 - (v.to_bits() >> 23),
+        )
+    };
     for v in 0..=u8::MAX {
         let color = Srgb8 { r: v, g: 255 - v, b: v };
         let (double, float) = (LinearRgb::from(color), single::LinearRgb::from(color));
-        for (channel, d, f) in [
-            (color.r, double.r, float.r),
-            (color.g, double.g, float.g),
-            (color.b, double.b, float.b),
-        ] {
-            assert_eq!(
-                d.to_bits(),
-                srgb_to_linear(f64::from(channel) / 255.0).to_bits(),
-                "{channel}"
-            );
-            assert_eq!(
-                f.to_bits(),
-                single::srgb_to_linear(f32::from(channel) / 255.0).to_bits(),
-                "{channel}"
-            );
+        assert_eq!(
+            (double.r.to_bits(), float.r.to_bits()),
+            (double.b.to_bits(), float.b.to_bits())
+        );
+        for (step, d, f) in [(color.r, double.r, float.r), (color.g, double.g, float.g)] {
+            if step == 0 || step == 255 {
+                assert_eq!((d, f), (f64::from(step / 255), f32::from(step / 255)));
+                continue;
+            }
+            for (m, e) in [double_parts(d), single_parts(f)] {
+                assert!(
+                    !m.is_power_of_two(),
+                    "the number below would be nearer than the one above"
+                );
+                assert_eq!(
+                    compare_with_light(2 * m - 1, e + 1, step),
+                    Ordering::Less,
+                    "{step}: {m}"
+                );
+                assert_eq!(
+                    compare_with_light(2 * m + 1, e + 1, step),
+                    Ordering::Greater,
+                    "{step}: {m}"
+                );
+            }
         }
     }
 }

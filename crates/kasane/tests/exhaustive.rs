@@ -5,7 +5,7 @@ use kasane::{
     f64::{LinearRgb, Oklab, Oklch},
 };
 
-/// The numbers of `SPEC.md`. Measured on x86-64 Linux: 4.25e-7 for `OKLab` and 2.594e-7 for the luminance, the chroma of a
+/// The numbers of `SPEC.md`. Measured on x86-64 Linux: 4.32e-7 for `OKLab` and 1.133e-7 for the luminance, the chroma of a
 /// grey 3.73e-8 (2.69e-7 in `f32`), and that of `feffff`, the least of all other colours, 1.05908e-3 (1.05903e-3).
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
