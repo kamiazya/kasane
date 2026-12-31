@@ -31,14 +31,16 @@ fn light(c: Srgb8) -> f64 {
     LinearRgb::from(c).luminance().0
 }
 
-/// `low_bounds` in `formal/KasaneFormal/Srgb.lean`.
+/// `low_bounds` in `formal/KasaneFormal/Srgb.lean`. The function, and the table in `src/srgb_steps.rs`.
 #[test]
 fn the_light_of_each_step() {
     for (step, row) in records("light", 256).iter().enumerate() {
         assert_eq!(row[0], step.to_string());
         let want: f64 = row[1].parse().unwrap();
-        let got = srgb_to_linear(f64::from(u8::try_from(step).unwrap()) / 255.0);
-        assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+        let step = u8::try_from(step).unwrap();
+        for got in [srgb_to_linear(f64::from(step) / 255.0), LinearRgb::from(grey(step)).g] {
+            assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+        }
     }
 }
 

@@ -58,8 +58,9 @@ If your own numbers differ, look for these first:
 | `to_srgb8` takes the nearest step | Unless the light is within 1e-6 of a step of being half way between two | Within 1e-3 | **Tested** on both sides of all 255 places where the step changes |
 | `linear_to_srgb(srgb_to_linear(s))` is `s`, from 0 to 1 | Within 1e-6 | No limit is given | **Tested** on random numbers |
 
-The formulas and these limits are the contract; the last digits can change with the version and the processor. The Rust code
-itself is not proved: the tests tie it to the model.
+The formulas and these limits are the contract; the last digits can change with the version. They can also differ between
+platforms, except where a colour of 8 bits is converted with `LinearRgb::from`, which reads a table. The Rust code itself is
+not proved: the tests tie it to the model.
 
 What this does **not** say:
 

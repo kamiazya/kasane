@@ -125,7 +125,8 @@ fn a_half_is_rounded_up() {
     }
 }
 
-/// A colour of the screen is decoded with a table, which must not change a bit.
+/// A colour of the screen is decoded with the table in `src/srgb_steps.rs`, which must not change a bit. The table was
+/// written on Linux with glibc. Elsewhere `pow` can round in another way, so there only the last digits may differ.
 #[test]
 fn every_step_of_a_channel_is_decoded_as_by_the_function() {
     for v in 0..=u8::MAX {
@@ -136,14 +137,17 @@ fn every_step_of_a_channel_is_decoded_as_by_the_function() {
             (color.g, double.g, float.g),
             (color.b, double.b, float.b),
         ] {
-            assert_eq!(
-                d.to_bits(),
-                srgb_to_linear(f64::from(channel) / 255.0).to_bits(),
-                "{channel}"
-            );
-            assert_eq!(
-                f.to_bits(),
-                single::srgb_to_linear(f32::from(channel) / 255.0).to_bits(),
+            let double = srgb_to_linear(f64::from(channel) / 255.0);
+            let float = single::srgb_to_linear(f32::from(channel) / 255.0);
+            if cfg!(all(target_os = "linux", target_env = "gnu")) {
+                assert_eq!(
+                    (d.to_bits(), f.to_bits()),
+                    (double.to_bits(), float.to_bits()),
+                    "{channel}"
+                );
+            }
+            assert!(
+                (d - double).abs() <= f64::EPSILON && (f - float).abs() <= f32::EPSILON,
                 "{channel}"
             );
         }

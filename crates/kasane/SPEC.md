@@ -24,6 +24,12 @@ A hue is an angle, not a colour of its own:
 ## Steps
 
 1. **Decode** `s` (0 to 1): `s / 12.92` up to 0.04045, else `((s + 0.055) / 1.055) ^ 2.4`.
+   For the 256 steps of a channel the Rust reads the result from a table, `src/srgb_steps.rs`: the bits that this formula gave
+   in Rust on Linux with glibc 2.39, in the precision of the module, step / 255 included. They are not the numbers nearest to
+   the light: they are up to 4.7e-16 (`f64`) and 1.9e-7 (`f32`) away. Write it again with
+   `cargo run --release -p kasane --example srgb_steps`; `check.sh cpu` does, and compares. So the light of a step is the
+   same on every processor, but the formula need not be: with musl on x86-64 it gave the same bits for all steps, with the
+   crate `libm` (which Rust uses for WebAssembly) the last bit differed for 34 steps in `f64` and 23 in `f32`.
 2. **Encode** `v`, clamped to 0 to 1: `12.92 v` up to 0.0031308, else `1.055 v ^ (1 / 2.4) - 0.055`. To a byte: times 255,
    a half rounded up. [How exact both ways are, and how to check them](../../docs/how-to-guides/check-linear.md).
 3. **To OKLab**: matrix, cube root, matrix. The cube root keeps the sign.

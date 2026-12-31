@@ -34,6 +34,8 @@ cpu() {
     python3 docs/how-to-guides/check_contrast.py
     python3 docs/how-to-guides/check_background.py
     python3 docs/how-to-guides/check_linear.py
+    # The table of the 256 steps is what the program writes
+    cargo run --locked --release -p kasane --example srgb_steps | diff - crates/kasane/src/srgb_steps.rs
     # Each benchmark once: they still run
     cargo bench --locked -p kasane -- --test
     # The heap-use tests live in a workspace of their own (memory/Cargo.toml says why).

@@ -48,7 +48,8 @@ random luminances, and the range of random gradients with all their pixels. Ever
 ## Assumed
 
 - That `f32` and `f64` round as `Arithmetic` asks. IEEE 754 says so for sums and quotients that are neither NaN nor infinite.
-- That `powf` is as exact elsewhere as on the x86-64 and ARM Linux of the CI, where the tests run.
+- That `powf` is as exact elsewhere as on the x86-64 and ARM Linux of the CI, where the tests run. The light of the 256 steps does not
+  need it: the Rust reads it from a table (`crates/kasane/src/srgb_steps.rs`).
 - That the definitions are those of the standard: read `ratio`, `straight`, `IsLinear` and `IsLuminance`. A wrong digit both
   here and in the Rust would agree; `crates/kasane/tests/independent.rs` compares the digits with other sources.
 - The compiler of Lean, for the numbers in `test-vectors/reference.txt`.
