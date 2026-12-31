@@ -99,13 +99,15 @@ fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
 
 /// Tries every gradient that can have a pixel outside the range at its dark end, and prints the furthest.
 ///
-/// Such a pixel has all three channels rounded down by half a step at one place: where a channel is not half way between two
-/// steps, it is by 1 / 510 of a step at least, and the pixel lighter than the bound by 4e-8. That place is also the darkest
-/// one, or lighter by no more than the rounding of `f64`. The luminance falls from a place by about `slope² / (2 bend)`, so
-/// the places where that is at most 1e-14 are tried. Near the step of the curve at 0.04045 this is less exact: there it is
-/// 1e-9. The step itself is too small to mislead the search by more than that.
+/// Such a pixel has all three channels rounded down by half a step at one place: where a channel is not half way between
+/// two steps, it is by 1 / 510 of a step at least, and the pixel lighter than the bound by 4e-8, or just as light where the
+/// ends limit the range. That place is also the darkest one, or lighter by no more than the rounding of `f64`. The
+/// luminance falls from a place by about `slope² / (2 bend)`, so the places where that is at most 1e-14 are tried. Near the
+/// step of the curve at 0.04045 this is less exact: there it is 1e-9. The step itself is too small to mislead the search by
+/// more than that.
 ///
-/// At the light end no pixel comes so near: between the ends the curve sags by much more than it is rounded.
+/// Two kinds are left out. A gradient on the straight part of the curve alone has no bend. At the light end the curve sags
+/// between the ends by much more than it is rounded.
 ///
 /// This is an argument and a measurement, not a proof. In Lean the search is proved to end within 3e-7 of the darkest place.
 ///
