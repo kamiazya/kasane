@@ -95,12 +95,17 @@ fn whether_a_pair_reaches_a_limit() {
 /// Not every pair is tried in `f64`. For a darker colour, the lighter ones that reach the limit are those from some place on
 /// in the order of the luminance. A ratio of rounded numbers never falls when the lighter one rises, as IEEE 754 rounds. So
 /// the lowest of them answers for all of them, and the highest of the others for the others.
+///
+/// A pair that does not reach a limit does not reach it either when one of its luminances is off by `OUTSIDE`, the most that
+/// `tests/wcag22.rs` allows a pixel to be outside `LuminanceRange::of_srgb_gradient`. So if the worst contrast of a colour of
+/// the screen on that range reaches a limit, the contrast with each such pixel does.
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
 fn every_pair_of_colours() {
     // The light of each step in units of 1e-30, rounded down. The luminance is `low` to `low + WIDTH`, in units of 1e-34
     const WIDTH: u128 = 10_000;
     const FLARE: u128 = 500 * 10_u128.pow(30);
+    const OUTSIDE: f64 = 1e-15;
     let steps: Vec<u128> = records("light", 256)
         .iter()
         .map(|row| {
@@ -139,10 +144,10 @@ fn every_pair_of_colours() {
                 !reaches(low(colours[from - 1]) + WIDTH, low(dark)),
                 "{limit}: the model cannot tell"
             );
-            assert!(
-                Luminance(highest).contrast_ratio(Luminance(l)) < limit,
-                "{limit}: {dark:06x}"
-            );
+            for (up, down) in [(OUTSIDE, 0.0), (0.0, OUTSIDE)] {
+                let ratio = Luminance(highest + up).contrast_ratio(Luminance(l - down));
+                assert!(ratio < limit, "{limit}: {dark:06x}");
+            }
             if let Some(&lowest) = lowest_from.get(from) {
                 assert!(
                     Luminance(lowest).contrast_ratio(Luminance(l)) >= limit,
