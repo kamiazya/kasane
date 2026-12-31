@@ -69,8 +69,9 @@ How this is known:
 | The formula of the ratio does not depend on the order, gives 1 to 21, and never falls as the table says | **Proved** in Lean, about the formula |
 | The Rust does so too | **Tested** on random luminances |
 | The linear light of the 256 steps | A model with proved bounds gives each to 30 decimals. The Rust is **tested on all 256** |
-| The luminance and the ratio within 1e-9, in `f64` | From the 256 steps, whose errors are below 1e-15, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
-| Whether a pair reaches 3, 4.5 or 7, in `f64` | Three parts. The model has a function for this, and it is **proved** that an answer of this function is that of the definition (it can also say that a pair is too close to tell). It was run on the pairs nearest to a limit. A **search through all colours** shows that no other pair is near enough for a rounding error to matter. How large such an error can be is worked out in the comments of `tests/reference.rs`, and not proved |
+| The luminance within 1e-9, in `f64` | **Tested on all colours**, against the bounds of the model: within 1e-15 |
+| The ratio within 1e-9, in `f64` | From the luminances, and the few roundings after them: **estimated by hand**, with a wide margin, and **tested** on some colours |
+| Whether a pair reaches 3, 4.5 or 7, in `f64` | The model has a function for this, and it is **proved** that an answer of this function is that of the definition (it can also say that a pair is too close to tell). The Rust is **tested** against the same function, written once more in the test, for **all pairs of colours**. For each darker colour, the test tries the two lighter colours next to the limit. The others follow, since a rounded ratio never falls when the lighter colour gets lighter |
 | The luminance within 3e-7, in `f32` | **Tested** on all colours, against `f64` |
 | How many pairs `f32` gets wrong | **Counted** on x86-64 Linux over all colours. The CI does not repeat it |
 
