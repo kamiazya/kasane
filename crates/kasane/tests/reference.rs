@@ -31,15 +31,31 @@ fn light(c: Srgb8) -> f64 {
     LinearRgb::from(c).luminance().0
 }
 
-/// `low_bounds` in `formal/KasaneFormal/Srgb.lean`. The function, and the table in `src/srgb_steps.rs`.
+/// `low_bounds` in `formal/KasaneFormal/Srgb.lean`: the light lies between the number of the file and the next one of 30
+/// decimals. The function is near to it. The table in `src/srgb_steps.rs` has the nearest number of its type: both ends are
+/// rounded to it, a tie to the even one, and so is all that lies between them.
 #[test]
 fn the_light_of_each_step() {
     for (step, row) in records("light", 256).iter().enumerate() {
         assert_eq!(row[0], step.to_string());
         let want: f64 = row[1].parse().unwrap();
         let step = u8::try_from(step).unwrap();
-        for got in [srgb_to_linear(f64::from(step) / 255.0), LinearRgb::from(grey(step)).g] {
-            assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+        let got = srgb_to_linear(f64::from(step) / 255.0);
+        assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+        let next = row[1].replace('.', "").parse::<u128>().unwrap() + 1;
+        // The light of 0 and of 255 is just 0 and 1
+        let ends = [row[1].to_owned(), format!("{next}e-30")];
+        for end in &ends[..if step % 255 == 0 { 1 } else { 2 }] {
+            assert_eq!(
+                LinearRgb::from(grey(step)).g.to_bits(),
+                end.parse::<f64>().unwrap().to_bits(),
+                "{step}"
+            );
+            assert_eq!(
+                single::LinearRgb::from(grey(step)).g.to_bits(),
+                end.parse::<f32>().unwrap().to_bits(),
+                "{step}"
+            );
         }
     }
 }
@@ -48,13 +64,16 @@ fn grey(v: u8) -> Srgb8 {
     Srgb8 { r: v, g: v, b: v }
 }
 
-/// The light of each step in `f32`, and the way back in both. The largest difference in `f32` was 1.9e-7 on x86-64 Linux.
+/// The light of each step in `f32`, and the way back in both. The largest difference of the function in `f32` was 1.9e-7 on
+/// x86-64 Linux.
 #[test]
 fn each_step_and_back() {
     for (step, row) in (0..=u8::MAX).zip(records("light", 256)) {
         let want: f64 = row[1].parse().unwrap();
         let (light, single) = (LinearRgb::from(grey(step)), single::LinearRgb::from(grey(step)));
-        assert!((f64::from(single.g) - want).abs() < 1e-6, "{step}: {} {want}", single.g);
+        for got in [single.g, single::srgb_to_linear(f32::from(step) / 255.0)] {
+            assert!((f64::from(got) - want).abs() < 1e-6, "{step}: {got} {want}");
+        }
         assert_eq!([light.to_srgb8(), single.to_srgb8()], [grey(step); 2]);
     }
 }
@@ -159,7 +178,7 @@ fn wrong_answers_in_f32() {
             "{limit}: {wrong} pairs, one in {:.3e}, up to {farthest:.2e} away",
             2_f64.powi(47) / f64::from(wrong)
         );
-        assert!(farthest < 4e-6);
+        assert!(farthest < 2e-6);
     }
 }
 

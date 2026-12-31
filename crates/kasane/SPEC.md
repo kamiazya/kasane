@@ -24,12 +24,13 @@ A hue is an angle, not a colour of its own:
 ## Steps
 
 1. **Decode** `s` (0 to 1): `s / 12.92` up to 0.04045, else `((s + 0.055) / 1.055) ^ 2.4`.
-   For the 256 steps of a channel the Rust reads the result from a table, `src/srgb_steps.rs`: the bits that this formula gave
-   in Rust on Linux with glibc 2.39, in the precision of the module, step / 255 included. They are not the numbers nearest to
-   the light: they are up to 4.7e-16 (`f64`) and 1.9e-7 (`f32`) away. Write it again with
-   `cargo run --release -p kasane --example srgb_steps`; `check.sh cpu` does, and compares. So the light of a step is the
-   same on every processor, but the formula need not be: with musl on x86-64 it gave the same bits for all steps, with the
-   crate `libm` (which Rust uses for WebAssembly) the last bit differed for 34 steps in `f64` and 23 in `f32`.
+   For the 256 steps of a channel the Rust reads the result from a table, `src/srgb_steps.rs`: the number of the type nearest
+   to the light. A tie would go to the even one, but there is none. The light is that of the exact step / 255, calculated by
+   the model in [formal/](../../formal/README.md). So it is the same on every platform. `srgb_to_linear` calculates the
+   formula with `powf` instead: for a step it was up to 4.7e-16 away in `f64` (7 units in the last place of the nearest
+   number) and 1.9e-7 in `f32` (6 units), on Linux with glibc. Write the table again with
+   `cargo run --release -p kasane --example srgb_steps`; `check.sh cpu` does, and compares. The tests check each number with
+   the model, and once more with whole numbers alone.
 2. **Encode** `v`, clamped to 0 to 1: `12.92 v` up to 0.0031308, else `1.055 v ^ (1 / 2.4) - 0.055`. To a byte: times 255,
    a half rounded up. [How exact both ways are, and how to check them](../../docs/how-to-guides/check-linear.md).
 3. **To OKLab**: matrix, cube root, matrix. The cube root keeps the sign.
@@ -42,7 +43,7 @@ A hue is an angle, not a colour of its own:
 5. **Relative luminance and contrast**: those of WCAG 2.2, from linear values: `0.2126 r + 0.7152 g + 0.0722 b`, and
    `(lighter + 0.05) / (darker + 0.05)`. Whether two colours of the screen reach 3, 4.5 or 7 is right in 64 bits for every
    pair, by a search through all colours and an estimate of the rounding by hand (run on x86-64 and ARM Linux). In 32
-   bits it is wrong for one pair in 17 million (3), 26 million (4.5) or 59 million (7), all with a ratio within 4e-6 of
+   bits it is wrong for one pair in 31 million (3), 47 million (4.5) or 141 million (7), all with a ratio within 2e-6 of
    the limit: decide in 64 bits.
    [How to check a ratio yourself](../../docs/how-to-guides/check-contrast.md).
 6. **Distance in OKLab**: the root of the sum of the squares of the three differences.
@@ -60,7 +61,7 @@ A hue is an angle, not a colour of its own:
    channels of the two ends can make. The largest distance of a pixel from the range that was found is 5.6e-16, for #d2c3e9
    between #d5c3e7 and #d0c4ec (`tests/wcag22.rs`): all three channels are half way between two steps at the darkest place.
    `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` looks for more such gradients, and finds
-   up to 4.5e-16 in 737,513. No answer at the limits 3, 4.5 and 7 is expected to turn: for
+   up to 5.6e-16 in 737,513. No answer at the limits 3, 4.5 and 7 is expected to turn: for
    every pair of 8-bit colours, the lighter luminance has to change by at least 5e-15 to reach one, or the darker one by at
    least 1.1e-15. [How to check the worst contrast yourself](../../docs/how-to-guides/check-background.md).
 

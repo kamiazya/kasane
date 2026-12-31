@@ -54,7 +54,7 @@ If your own numbers differ, look for these first:
 |---|---|---|
 | Luminance | Within 1e-9 | Within 3e-7 |
 | Contrast ratio | Within 1e-9 | No limit is given |
-| Does the ratio reach 3, 4.5 or 7? | Right for every pair | Wrong for about one pair in 17 million (3), 26 million (4.5) and 59 million (7), all within 4e-6 of the limit |
+| Does the ratio reach 3, 4.5 or 7? | Right for every pair | Wrong for about one pair in 31 million (3), 47 million (4.5) and 141 million (7), all within 2e-6 of the limit |
 | The ratio does not depend on the order, is at least 1, and never falls when the lighter colour gets lighter or the darker one darker | Yes | Yes |
 
 - The formulas and these limits are the contract. The last digits are not: they can change with the version, the processor and

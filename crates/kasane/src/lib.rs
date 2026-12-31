@@ -237,7 +237,7 @@ macro_rules! precision {
                 ///
                 /// Compare it with a limit in `f64`, and not rounded: 4.48 does not reach 4.5. In `f64` the answer for 3, 4.5
                 /// and 7 is right for every pair of colours of the screen, by a search through all colours and an estimate of
-                /// the rounding by hand. In `f32` up to one pair in 17 million is wrong, all next to a limit.
+                /// the rounding by hand. In `f32` up to one pair in 31 million is wrong, all next to a limit.
                 /// [How this is known, and how to check it](https://github.com/kamiazya/kasane/blob/main/docs/how-to-guides/check-contrast.md)
                 #[must_use]
                 pub fn contrast_ratio(self, other: Self) -> $module {

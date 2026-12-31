@@ -203,10 +203,14 @@ fn ends_and_known_values() {
         range.darkest().0 < 0.2126 * 0.8,
         "darker than red in the middle: {range:?}"
     );
-    assert_eq!(
-        LuminanceRange::of_srgb_gradient(red, red),
-        LuminanceRange::of_colors([red]).unwrap()
-    );
+    for c in (0..1 << 24).step_by(9973).map(Srgb8::from_argb) {
+        let one = LuminanceRange::of_colors([c]).unwrap();
+        assert_eq!(
+            LuminanceRange::of_srgb_gradient(c, c),
+            one,
+            "between a colour and itself, to the last bit"
+        );
+    }
     assert_eq!(LuminanceRange::of_colors([]), None);
     assert_eq!(range.worst_contrast(Luminance(0.3)), 1.0);
     assert_eq!(range.worst_contrast(Luminance(f64::NAN)), 1.0);

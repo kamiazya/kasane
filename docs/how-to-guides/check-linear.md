@@ -54,6 +54,7 @@ If your own numbers differ, look for these first:
 | | `f64` | `f32` | How this is known |
 |---|---|---|---|
 | A step of 8 bits to light | Within 1e-9 | Within 1e-6 | **Tested** on all 256, against a model that gives each to 30 decimals, with bounds that are **proved** in Lean |
+| The same with `LinearRgb::from` | The nearest `f64` | The nearest `f32` | **Tested** on all 256, against the same model, and with whole numbers |
 | A step to light and back is the same step | Yes | Yes | **Tested** on all 256 |
 | `to_srgb8` takes the nearest step | Unless the light is within 1e-6 of a step of being half way between two | Within 1e-3 | **Tested** on both sides of all 255 places where the step changes |
 | `linear_to_srgb(srgb_to_linear(s))` is `s`, from 0 to 1 | Within 1e-6 | No limit is given | **Tested** on random numbers |

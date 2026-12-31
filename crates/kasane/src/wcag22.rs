@@ -90,10 +90,18 @@ impl LuminanceRange {
             }
         }
         // Rounding keeps each channel between its two ends, which is the better bound for nearly equal colours
-        let each = |f: fn(f64, f64) -> f64| luminance([0, 1, 2].map(|i| f(a[i], b[i])));
+        // and the luminance of a colour, so that no rounding of `f64` puts a pixel beyond it
+        let each = |f: fn(u8, u8) -> u8| {
+            let color = Srgb8 {
+                r: f(from.r, to.r),
+                g: f(from.g, to.g),
+                b: f(from.b, to.b),
+            };
+            LinearRgb::from(color).luminance().0
+        };
         Self {
-            darkest: Luminance(light(f64::midpoint(low, high), -HALF_STEP).max(each(f64::min))),
-            lightest: Luminance(light(0.0, HALF_STEP).max(light(1.0, HALF_STEP)).min(each(f64::max))),
+            darkest: Luminance(light(f64::midpoint(low, high), -HALF_STEP).max(each(u8::min))),
+            lightest: Luminance(light(0.0, HALF_STEP).max(light(1.0, HALF_STEP)).min(each(u8::max))),
         }
     }
 
