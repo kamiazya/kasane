@@ -5,6 +5,10 @@ use kasane::{
     wcag22::{self, LuminanceRange},
 };
 use proptest::prelude::*;
+use std::{
+    sync::atomic::{AtomicI32, Ordering},
+    thread,
+};
 
 fn color(near: Option<Srgb8>) -> impl Strategy<Value = Srgb8> {
     (any::<[u8; 3]>(), any::<bool>()).prop_map(move |([r, g, b], dark)| match near {
@@ -58,7 +62,7 @@ fn drawn(a: Srgb8, b: Srgb8) -> Vec<Srgb8> {
     pixels
 }
 
-/// The largest error of an end of the range. It is the rounding of `f64`: at most 5.6e-16 was found, for the first gradient below.
+/// The largest error of an end of the range. It is the rounding of `f64`: at most 6.7e-16 was found, by `the_most_a_pixel_is_outside`.
 /// `darkest` in `formal/KasaneFormal/Gradient.lean` proves 3e-7 for exact numbers, which counts the step of the curve at 0.04045
 /// twice for every step of the search.
 const RANGE_ERROR: f64 = 1e-15;
@@ -93,65 +97,113 @@ fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
     }
 }
 
-/// Looks for the pixel furthest outside the range, among gradients made as the ones above: around a pixel, the odd distances
-/// of the three channels for which the luminance changes least at its place.
-/// `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside`
+/// Tries every gradient that can have a pixel outside the range at its dark end, and prints the furthest.
+///
+/// Such a pixel has all three channels rounded down by half a step at one place: where a channel is not half way between
+/// two steps, it is by 1 / 510 of a step at least, and the pixel lighter than the bound by 4e-8, or just as light where the
+/// ends limit the range. That place is also the darkest one, or lighter by no more than the rounding of `f64`. The
+/// luminance falls from a place by about `slope² / (2 bend)`, so the places where that is at most 1e-14 are tried. Near the
+/// step of the curve at 0.04045 this is less exact: there it is 1e-9. The step itself is too small to mislead the search by
+/// more than that.
+///
+/// Not tried are the places where all three channels are on the straight part of the curve, without a bend, and the light
+/// end, where a curve sags between the ends by much more than it is rounded.
+///
+/// This is an argument and a measurement, not a proof. In Lean the search is proved to end within 3e-7 of the darkest place.
+///
+/// `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` (10 minutes with 4 processors)
 #[test]
 #[ignore = "takes long, and is a measurement: the tests above check the limit"]
 fn the_most_a_pixel_is_outside() {
-    let color = |v: [i32; 3]| {
-        let [r, g, b] = v.map(|v| u8::try_from(v).unwrap());
-        Srgb8 { r, g, b }
+    const WEIGHTS: [f64; 3] = [0.2126, 0.7152, 0.0722];
+    // The slope and the bend of the curve at each step, times the weight of the channel
+    let table = |straight: f64, scale: f64, power: f64| {
+        let at = move |x: f64| {
+            if x <= 0.04045 {
+                straight
+            } else {
+                scale * ((x + 0.055) / 1.055).powf(power)
+            }
+        };
+        WEIGHTS.map(|w| (0..256).map(|v| w * at(f64::from(v) / 255.0)).collect::<Vec<_>>())
     };
-    let slope = |v: i32| {
-        let x = f64::from(v) / 255.0;
-        if x <= 0.04045 {
-            1.0 / 12.92
-        } else {
-            ((x + 0.055) / 1.055).powf(1.4) * 2.4 / 1.055
-        }
+    let slope = table(1.0 / 12.92, 2.4 / 1.055, 1.4);
+    let bend = table(0.0, 3.36 / 1.055 / 1.055, 0.4);
+    // The line through the place, half a step above the pixel, goes on by whole steps of `q` / 2: odd numbers without a common
+    // factor. The end after `n` of them, an odd number
+    let end = |pixel: [i32; 3], q: [i32; 3], n: i32| {
+        let [r, g, b] = [0, 1, 2].map(|i| u8::try_from(pixel[i] + (q[i] * n + 1) / 2).ok());
+        Some(Srgb8 { r: r?, g: g?, b: b? })
     };
-    let (mut tried, mut outside, mut worst) = (0, 0, (0.0, color([0; 3]), color([0; 3])));
-    for i in (0..1 << 24).step_by(11) {
-        let middle = [i >> 16, i >> 8 & 255, i & 255];
-        let by = [
-            0.2126 * slope(middle[0]),
-            0.7152 * slope(middle[1]),
-            0.0722 * slope(middle[2]),
-        ];
-        let mut best = (1e-4, [0; 3]);
-        for r in (1..128).step_by(2) {
-            for g in (-63..64).step_by(2) {
-                let flat = -(by[0] * f64::from(r) + by[1] * f64::from(g)) / by[2];
-                if flat.abs() > 255.0 {
+    let fits = |v: i32, q: i32| [q, -q].iter().all(|q| (0..256).contains(&(v + (q + 1) / 2)));
+    let odd = || (-255..256).step_by(2);
+    let from_red = |r: i32| {
+        let (mut tried, mut outside, mut worst) = (0_u64, 0_u64, (0.0, None));
+        for (g, b) in (0..256).flat_map(|g| (0..256).map(move |b| (g, b))) {
+            let pixel = [r, g, b];
+            let at = [0, 1, 2].map(|i| usize::try_from(pixel[i]).unwrap());
+            let [down, curved] = [&slope, &bend].map(|t| [0, 1, 2].map(|i| t[i][at[i]]));
+            let real = Srgb8::from_argb((r << 16 | g << 8 | b).cast_unsigned());
+            let real = LinearRgb::from(real).luminance().0;
+            let most = if pixel.iter().any(|&v| v <= 11) { 1e-9 } else { 1e-14 };
+            for (x, y) in odd().filter(|&x| fits(r, x)).flat_map(|x| odd().map(move |y| (x, y))) {
+                // The other direction is the same line
+                if y < 0 || !fits(g, y) {
                     continue;
                 }
-                #[expect(clippy::cast_possible_truncation, reason = "at most 255")]
-                let b = 2 * ((flat - 1.0) / 2.0).round() as i32 + 1;
-                let change = (by[2] * (f64::from(b) - flat)).abs();
-                let from = |k: usize, d: i32| middle[k] - (d - 1) / 2;
-                let inside = |k: usize, d: i32| (0..256).contains(&from(k, d)) && (0..256).contains(&(from(k, d) + d));
-                if change < best.0 && inside(0, r) && inside(1, g) && inside(2, b) {
-                    best = (change, [r, g, b]);
+                let flat = -(down[0] * f64::from(x) + down[1] * f64::from(y)) / down[2];
+                if flat.abs() > 258.0 {
+                    continue;
+                }
+                #[expect(clippy::cast_possible_truncation, reason = "at most 258")]
+                let z = 2 * ((flat - 1.0) / 2.0).round() as i32 + 1;
+                for q in [z - 2, z, z + 2].map(|z| [x, y, z]) {
+                    let sum = |by: [f64; 3], p: i32| {
+                        (0..3)
+                            .map(|i| by[i] * f64::from(q[i].pow(p.cast_unsigned())))
+                            .sum::<f64>()
+                    };
+                    if sum(down, 1).powi(2) >= 2.0 * most * sum(curved, 2)
+                        || !fits(b, q[2])
+                        || common(common(x, y), q[2]) != 1
+                    {
+                        continue;
+                    }
+                    let ends = |sign: i32| (1..).step_by(2).map_while(move |n| end(pixel, q, sign * n));
+                    for (from, to) in ends(-1).flat_map(|from| ends(1).map(move |to| (from, to))) {
+                        for (from, to) in [(from, to), (to, from)] {
+                            let by = LuminanceRange::of_srgb_gradient(from, to).darkest().0 - real;
+                            tried += 1;
+                            outside += u64::from(by > 0.0);
+                            if by > worst.0 {
+                                worst = (by, Some((from, to)));
+                            }
+                        }
+                    }
                 }
             }
         }
-        if best.1 == [0; 3] {
-            continue;
-        }
-        let a = [0, 1, 2].map(|k| middle[k] - (best.1[k] - 1) / 2);
-        let (a, b) = (color(a), color([0, 1, 2].map(|k| a[k] + best.1[k])));
-        let bound = LuminanceRange::of_srgb_gradient(a, b);
-        let real = LuminanceRange::of_colors(drawn(a, b)).unwrap();
-        let by = (bound.darkest().0 - real.darkest().0).max(real.lightest().0 - bound.lightest().0);
-        tried += 1;
-        outside += usize::from(by > 0.0);
-        if by > worst.0 {
-            worst = (by, a, b);
-        }
-    }
+        (tried, outside, worst)
+    };
+    let next = AtomicI32::new(0);
+    let work = || {
+        std::iter::from_fn(|| Some(next.fetch_add(1, Ordering::Relaxed)).filter(|&r| r < 256))
+            .map(from_red)
+            .collect::<Vec<_>>()
+    };
+    let found: Vec<_> = thread::scope(|s| {
+        let threads: Vec<_> = (0..thread::available_parallelism().map_or(1, usize::from))
+            .map(|_| s.spawn(work))
+            .collect();
+        threads.into_iter().flat_map(|t| t.join().unwrap()).collect()
+    });
+    let (tried, outside) = found.iter().fold((0, 0), |(t, o), f| (t + f.0, o + f.1));
+    let worst = found.iter().map(|f| f.2).max_by(|a, b| a.0.total_cmp(&b.0)).unwrap();
     println!("{tried} gradients, {outside} with a pixel outside, at most {worst:?}");
     assert!(outside > 0 && worst.0 <= RANGE_ERROR);
+}
+fn common(a: i32, b: i32) -> i32 {
+    if b == 0 { a.abs() } else { common(b, a % b) }
 }
 
 proptest! {

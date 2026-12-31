@@ -76,7 +76,7 @@ How this is known:
 | No colour within a range has less contrast than `worst_contrast` says | **Proved** in Lean, about the formula, also with each step rounded. In Rust **tested** on random gradients |
 | All pixels of a gradient lie in the range | **Proved** in Lean for exact numbers, except for up to 3e-7 of the luminance at the dark end and 2.4e-9 at the light one |
 | A pixel outside the range by 1e-15 at most changes no answer: if the worst contrast of text in an 8-bit colour reaches 3, 4.5 or 7, its contrast with that pixel does too | **Tested** for all pairs of 8-bit colours |
-| In `f64`, a pixel is outside the range by 1e-15 at most | **Tested** on all pixels of some thousands of random gradients, and of gradients chosen to be the worst, where it was up to 5.6e-16. Not proved |
+| In `f64`, a pixel is outside the range by 1e-15 at most | **Tested** on all pixels of some thousands of random gradients. On one computer also on every gradient whose darkest place is just where all three channels are half way between two steps, the only ones where the rounding matters: it was 6.7e-16 at most. Not proved |
 
 The Rust code itself is not proved. As the last two rows say, a pixel can be outside the range in the last digits of the
 luminance. In the gradients that were tried this changes no answer at 3, 4.5 or 7.
