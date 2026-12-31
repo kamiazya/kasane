@@ -75,10 +75,12 @@ bash formal/changes.sh ../kasane-before
 ```
 
 The CI writes the same into the summary of the run for a pull request. It is a report, and never the reason for a failure.
-A statement can change where its text does not, as in an implicit argument. Then the number after it changes.
+A statement can change where its text does not, as in an implicit argument. Then the number after it changes. If only the
+text changes, and not the number, a variable has another name.
 
 What it cannot say: whether a changed statement is weaker, whether the model is right, and anything about the Rust, its
 tests, `Main.lean` or `test-vectors/`. It shows a changed definition once, and not at the theorems that use it.
+A theorem that a program adds without a place in the source is not shown.
 
 ## Working on it
 

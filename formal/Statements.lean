@@ -25,8 +25,10 @@ run_cmd liftTermElabM do
   for (name, info) in env.constants.map₁.toList do
     let some i := env.getModuleIdxFor? name | continue
     unless env.header.moduleNames[i.toNat]!.getRoot == `KasaneFormal do continue
-    -- What Lean adds by itself has no place in the source
-    if (← findDeclarationRanges? name).isNone || isAuxRecursor env name then continue
+    if isAuxRecursor env name || isNoConfusion env name then continue
+    -- What Lean adds by itself has no place in the source. But `_aux_` can be the body of an instance
+    let last := (name.componentsRev.headD .anonymous).toString
+    if (← findDeclarationRanges? name).isNone && !last.startsWith "_aux_" then continue
     let (kind, more, rest) ← match info with
       | .thmInfo _ => pure ("theorem", [], s!"rests on {(← collectAxioms name).qsort Name.lt |>.toList}, ")
       | .defnInfo d => pure ("def", ← body name d.value, "")
