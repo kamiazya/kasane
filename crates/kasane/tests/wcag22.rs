@@ -10,6 +10,9 @@ use std::{
     thread,
 };
 
+mod limits;
+use limits::limit;
+
 fn color(near: Option<Srgb8>) -> impl Strategy<Value = Srgb8> {
     (any::<[u8; 3]>(), any::<bool>()).prop_map(move |([r, g, b], dark)| match near {
         Some(c) => Srgb8 {
@@ -62,13 +65,11 @@ fn drawn(a: Srgb8, b: Srgb8) -> Vec<Srgb8> {
     pixels
 }
 
-/// The largest error of an end of the range. It is the rounding of `f64`: at most 6.7e-16 was found, by `the_most_a_pixel_is_outside`.
-/// `darkest` in `formal/KasaneFormal/Gradient.lean` proves 3e-7 for exact numbers, which counts the step of the curve at 0.04045
-/// twice for every step of the search.
-const RANGE_ERROR: f64 = 1e-15;
-
-fn contains(bound: LuminanceRange, real: LuminanceRange) -> bool {
-    bound.darkest().0 <= real.darkest().0 + RANGE_ERROR && bound.lightest().0 >= real.lightest().0 - RANGE_ERROR
+/// Whether `bound` contains `real`, up to `error` at each end. The error is the rounding of `f64`: at most 6.7e-16 was found, by
+/// `the_most_a_pixel_is_outside`. `darkest` in `formal/KasaneFormal/Gradient.lean` proves 3e-7 for exact numbers, which counts
+/// the step of the curve at 0.04045 twice for every step of the search.
+fn contains(bound: LuminanceRange, real: LuminanceRange, error: f64) -> bool {
+    bound.darkest().0 <= real.darkest().0 + error && bound.lightest().0 >= real.lightest().0 - error
 }
 
 /// Three channels are half way between two steps just at the darkest place, so the pixel is as dark as the bound, and in `f64`
@@ -91,7 +92,7 @@ fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
         assert_eq!(real.darkest(), LinearRgb::from(middle).luminance());
         println!("{a:?} to {b:?}: {:e}", bound.darkest().0 - real.darkest().0);
         assert!(
-            contains(bound, real) && real.darkest().0 - bound.darkest().0 < 1e-9,
+            contains(bound, real, limit("gradient")) && real.darkest().0 - bound.darkest().0 < 1e-9,
             "{bound:?} {real:?}"
         );
     }
@@ -200,7 +201,7 @@ fn the_most_a_pixel_is_outside() {
     let (tried, outside) = found.iter().fold((0, 0), |(t, o), f| (t + f.0, o + f.1));
     let worst = found.iter().map(|f| f.2).max_by(|a, b| a.0.total_cmp(&b.0)).unwrap();
     println!("{tried} gradients, {outside} with a pixel outside, at most {worst:?}");
-    assert!(outside > 0 && worst.0 <= RANGE_ERROR);
+    assert!(outside > 0 && worst.0 <= limit("gradient"));
 }
 fn common(a: i32, b: i32) -> i32 {
     if b == 0 { a.abs() } else { common(b, a % b) }
@@ -212,7 +213,7 @@ proptest! {
     fn the_range_contains_the_drawn_gradient((a, b) in ends(), front in any::<u32>()) {
         let bound = LuminanceRange::of_srgb_gradient(a, b);
         let real = LuminanceRange::of_colors(drawn(a, b)).unwrap();
-        prop_assert!(contains(bound, real), "{bound:?} {real:?}");
+        prop_assert!(contains(bound, real, limit("gradient")), "{bound:?} {real:?}");
         // Not far off either: a step of the screen
         prop_assert!(real.darkest().0 - bound.darkest().0 < 0.01 && bound.lightest().0 - real.lightest().0 < 0.01, "{bound:?} {real:?}");
         let front = LinearRgb::from(Srgb8::from_argb(front)).luminance();

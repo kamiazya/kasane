@@ -5,11 +5,15 @@ use kasane::{
     f64::{LinearRgb, Oklab, Oklch},
 };
 
+mod limits;
+use limits::limit;
+
 /// The numbers of `SPEC.md`. Measured on x86-64 Linux: 4.32e-7 for `OKLab` and 1.133e-7 for the luminance, the chroma of a
 /// grey 3.73e-8 (2.69e-7 in `f32`), and that of `feffff`, the least of all other colours, 1.05908e-3 (1.05903e-3).
 #[test]
 #[cfg_attr(debug_assertions, ignore = "slow without optimization")]
 fn every_colour_of_the_screen() {
+    let (lab_limit, luminance_limit) = (limit("oklab-f32"), limit("luminance-f32"));
     for argb in 0..1 << 24 {
         let color = Srgb8::from_argb(argb);
         let (polar, single_polar) = (Oklch::from(color), single::Oklch::from(color));
@@ -17,13 +21,16 @@ fn every_colour_of_the_screen() {
 
         let (lab, near) = (Oklab::from(color), single::Oklab::from(color));
         for (a, b) in [(near.l, lab.l), (near.a, lab.a), (near.b, lab.b)] {
-            assert!((f64::from(a) - b).abs() < 1e-6, "{color:?}: {a} {b}");
+            assert!((f64::from(a) - b).abs() < lab_limit, "{color:?}: {a} {b}");
         }
         let (light, near) = (
             LinearRgb::from(color).luminance().0,
             single::LinearRgb::from(color).luminance().0,
         );
-        assert!((f64::from(near) - light).abs() < 3e-7, "{color:?}: {near} {light}");
+        assert!(
+            (f64::from(near) - light).abs() < luminance_limit,
+            "{color:?}: {near} {light}"
+        );
 
         let (c, near) = (polar.c, single_polar.c);
         if color.r == color.g && color.g == color.b {

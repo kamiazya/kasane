@@ -16,6 +16,9 @@
   tested.
 - **The heap** (`memory/`): how much the main hues of a picture allocate, exactly.
 
+The tests take their limits from [How exact the numbers are](../reference/accuracy.md). A larger number on that page is a weaker
+test: say so in the pull request, and why.
+
 CI runs all of this on x86-64 Linux, and the CPU tests in release also on ARM Linux.
 
 The two `neg-` steps check the tests themselves: `negative-controls.sh` makes small wrong changes to the formulas, each in a

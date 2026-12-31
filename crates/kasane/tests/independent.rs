@@ -11,6 +11,9 @@ use kasane::{
 };
 use std::{cmp::Ordering, num::NonZeroU16};
 
+mod limits;
+use limits::limit;
+
 fn mul(m: [[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     m.map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
 }
@@ -66,7 +69,7 @@ fn oklab_of_another_library() {
     ] {
         let lab = Oklab::from(Srgb8::from_argb(argb));
         for (got, want) in [lab.l, lab.a, lab.b].into_iter().zip(want) {
-            assert!((got - want).abs() < 1e-7, "{argb:06x} {got} {want}");
+            assert!((got - want).abs() < limit("oklab-f64"), "{argb:06x} {got} {want}");
         }
     }
 }
