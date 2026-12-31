@@ -13,8 +13,8 @@ statements() {
     cp Statements.lean "$out/Statements.lean"
     (cd "$1" && lake build KasaneFormal >&2 && lake env lean "$out/Statements.lean") > "$2"
 }
-if ! statements "$base" "$out/before"; then echo "Not compared: the version before does not build."; exit 1; fi
-if ! statements . "$out/after"; then echo "Not compared: this version does not build."; exit 1; fi
+if ! statements "$base" "$out/before"; then echo "Not compared: the version before does not build, or cannot be read."; exit 1; fi
+if ! statements . "$out/after"; then echo "Not compared: this version does not build, or cannot be read."; exit 1; fi
 
 count() { grep -c '^theorem ' "$1"; }
 echo "Theorems: $(count "$out/before") before, $(count "$out/after") after."
@@ -23,6 +23,7 @@ if diff --unified=2 --show-function-line='^[a-z]' "$out/before" "$out/after" > "
     echo "No statement, definition or axiom changed."
 else
     echo "Read whether a theorem is gone, asks for more or promises less, also through a definition that it uses."
+    echo "If only a number changed, look for the change in the source."
     echo '```diff'
     tail -n +3 "$out/diff"
     echo '```'

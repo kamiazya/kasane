@@ -47,16 +47,17 @@ jobs:
         run: lean --version
       - name: Check the proofs
         run: /usr/bin/time -f "%e s, at most %M KiB in one process" -o "$GITHUB_STEP_SUMMARY" bash formal/check.sh
-      # Report only: the check above passes when a theorem promises less than before, as long as it is proved
+      # Report only: the check above passes when a theorem promises less than before, as long as it is proved.
+      # Also after a failure of it, for example for a new axiom
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && !cancelled()
         continue-on-error: true
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.base.sha }}
           path: before
       - name: Show what the pull request changes in the statements
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && !cancelled()
         continue-on-error: true
         shell: bash
         run: |
