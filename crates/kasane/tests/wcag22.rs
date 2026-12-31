@@ -106,8 +106,8 @@ fn the_range_contains_a_pixel_where_every_channel_is_rounded_down() {
 /// step of the curve at 0.04045 this is less exact: there it is 1e-9. The step itself is too small to mislead the search by
 /// more than that.
 ///
-/// Two kinds are left out. A gradient on the straight part of the curve alone has no bend. At the light end the curve sags
-/// between the ends by much more than it is rounded.
+/// Not tried are the places where all three channels are on the straight part of the curve, without a bend, and the light
+/// end, where a curve sags between the ends by much more than it is rounded.
 ///
 /// This is an argument and a measurement, not a proof. In Lean the search is proved to end within 3e-7 of the darkest place.
 ///

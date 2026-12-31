@@ -62,8 +62,8 @@ A hue is an angle, not a colour of its own:
    search) with every channel half a step lower, to that of the lighter end with every channel half a step higher, and no
    further than the darkest and the lightest colour that the channels of the two ends can make. In `f64` a pixel can be
    outside the range only where all three channels are half way between two steps at the darkest place, as #d2c3e9 between
-   #d5c3e7 and #d0c4ec. `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` tries all 51,745,212
-   gradients with such a place, each in both directions, and finds a pixel outside in 463,662 of them, by 6.7e-16 at most.
+   #d5c3e7 and #d0c4ec. `cargo test --release -p kasane --test wcag22 -- --ignored --nocapture outside` tries all gradients
+   with such a place, 51,745,212 with both directions counted, and finds a pixel outside in 463,662, by 6.7e-16 at most.
    That is on x86-64 Linux: the last digits of a power depend on the system. A pixel outside by 1e-15 at most changes no
    answer: if the worst contrast of text in an 8-bit colour reaches 3, 4.5 or 7, its contrast with that pixel does too. This
    is tested for all pairs of 8-bit colours.
