@@ -64,6 +64,20 @@ two lighter ones next to the limit, and the others follow from the order.
 The rounding of `f64` in the range of a gradient (measured, not proved), OKLab, the gamut, and the shaders. In `f32` the
 answer can be wrong next to a limit. [SPEC.md](../crates/kasane/SPEC.md) has the measurements.
 
+## A change that promises less
+
+`check.sh` says that what is written here is proved. It passes, too, when a theorem is gone, asks for more or promises less.
+`changes.sh` shows such a change. It writes the statements of all theorems, the axioms they rest on and the equations of all
+definitions, for a checkout of the version before and for the one here, and compares the two:
+
+```sh
+bash formal/changes.sh ../kasane-before
+```
+
+The CI writes the same into the summary of the run for a pull request. It is a report, and never the reason for a failure.
+What it cannot say: whether a changed statement is weaker, whether the model is right, and anything about the Rust, its
+tests, `Main.lean` or `test-vectors/`.
+
 ## Working on it
 
 With [elan](https://github.com/leanprover/elan), `bash formal/check.sh` checks everything here in seconds. After a change of
