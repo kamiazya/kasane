@@ -45,7 +45,7 @@ cpu_controls=(
     "gradient-steps|$C/wcag22.rs|s/for _ in 0..60/for _ in 0..30/|kasane|wcag22|the_range_contains_a_pixel_where_every_channel_is_rounded_down"
     "gradient-side|$C/wcag22.rs|s/front.contrast_ratio(self.darkest)/front.contrast_ratio(self.lightest)/|kasane|wcag22|the_range_contains_the_drawn_gradient worst_contrasts_by_hand"
     "gradient-dark-text|$C/wcag22.rs|s/front.contrast_ratio(self.darkest)/1.0/|kasane|wcag22|worst_contrasts_by_hand"
-    "reference-flare|$C/lib.rs|s/max(other.0) + 0.05/max(other.0) + 0.0500000000001/|kasane|reference|whether_a_pair_reaches_a_limit"
+    "reference-flare|$C/lib.rs|s/max(other.0) + 0.05/max(other.0) + 0.0500000000001/|kasane|reference|every_pair_of_colours whether_a_pair_reaches_a_limit"
     "reference-power|$C/lib.rs|s/powf(2.4)/powf(2.4000000000001)/|kasane|reference|the_light_of_each_step"
     "reference-table|$C/srgb_steps.rs|s/0.21586050011389915,/0.21586050011389918,/|kasane|reference|the_light_of_each_step"
     "reference-table-f32|$C/srgb_steps.rs|s/0.2158605,/0.21586052,/|kasane|reference|the_light_of_each_step"

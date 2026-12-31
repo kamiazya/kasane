@@ -44,9 +44,8 @@ A hue is an angle, not a colour of its own:
    chroma, and the colour is black or a few steps from it.
 5. **Relative luminance and contrast**: those of WCAG 2.2, from linear values: `0.2126 r + 0.7152 g + 0.0722 b`, and
    `(lighter + 0.05) / (darker + 0.05)`. Whether two colours of the screen reach 3, 4.5 or 7 is right in 64 bits for every
-   pair, by a search through all colours and an estimate of the rounding by hand (run on x86-64 and ARM Linux). In 32
-   bits it is wrong for one pair in 31 million (3), 47 million (4.5) or 142 million (7), all with a ratio within 2e-6 of
-   the limit: decide in 64 bits.
+   pair, tested against a model with proved bounds (run on x86-64 and ARM Linux). In 32 bits it is wrong for one pair
+   in 31 million (3), 47 million (4.5) or 142 million (7), all with a ratio within 2e-6 of the limit: decide in 64 bits.
    [How to check a ratio yourself](../../docs/how-to-guides/check-contrast.md).
 6. **Distance in OKLab**: the root of the sum of the squares of the three differences.
 7. **Hues of a picture**: bins of equal width from 0 degrees. A colour counts if its chroma is at least a given value and

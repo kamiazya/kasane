@@ -29,4 +29,5 @@ open KasaneFormal in
 example : List Name := [
     ``Arithmetic.exact, ``ratio_comm, ``one_le_ratio, ``ratio_mono_light, ``ratio_anti_dark, ``ratio_le_black_white,
     ``black_white, ``worst_le, ``worst_is_met, ``worst_wider, ``IsLinear.unique, ``low_bounds, ``luminance_bounds,
-    ``verdict_right, ``verdict_of_colors, ``lightest, ``darkest, ``light_mono, ``range_contains]
+    ``verdict_right, ``verdict_of_colors, ``IsLuminance.isLight, ``near_iff, ``lightest, ``darkest,
+    ``light_mono, ``range_contains]

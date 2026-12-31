@@ -10,8 +10,8 @@ use, build or test kasane.** To check a contrast ratio, start with
 | Contrast ratio | `ratio` in [Contrast.lean](KasaneFormal/Contrast.lean) | `Luminance::contrast_ratio` | `contrast_follows_the_order` in `reference.rs` |
 | Worst contrast on a background | `worst` | `LuminanceRange::worst_contrast` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
 | Linear light of a step | `IsLinear`, `low` in [Srgb.lean](KasaneFormal/Srgb.lean) | `srgb_to_linear` | `the_light_of_each_step` in `reference.rs` |
-| Relative luminance | `IsLuminance`, `lowLuminance` | `LinearRgb::luminance` | `whether_a_pair_reaches_a_limit` |
-| Does it reach 3, 4.5 or 7? | `verdict` | `contrast_ratio(..) >= limit` | `whether_a_pair_reaches_a_limit`, `every_pair_near_a_limit_is_compared` |
+| Relative luminance | `IsLuminance`, `lowLuminance` | `LinearRgb::luminance` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
+| Does it reach 3, 4.5 or 7? | `verdict` | `contrast_ratio(..) >= limit` | `whether_a_pair_reaches_a_limit`, `every_pair_of_colours` |
 | Luminances of a gradient | `mix`, `search` in [Gradient.lean](KasaneFormal/Gradient.lean), `IsCurve` in [Curve.lean](KasaneFormal/Curve.lean) | `LuminanceRange::of_srgb_gradient` | `the_range_contains_the_drawn_gradient` in `wcag22.rs` |
 
 ## Proved
@@ -35,6 +35,8 @@ highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio 
   is all that is missing. The search is proved for exact numbers. Rounded pixels also lie between the channels of the two ends
   (`light_mono`). `range_contains` has all four bounds, as the Rust puts them together. `darkest` asks for a luminance at every
   place of the gradient: the real numbers have it, the rational numbers mostly do not.
+- For colours of 8 bits a channel, the luminance in these proofs about gradients is the same as `IsLuminance`, which the Rust
+  is tested against (`IsLuminance.isLight`). `near_iff` says what they ask of a pixel, channel by channel.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
 ([Axioms.lean](Axioms.lean) looks at every declaration). There is no dependency. `check.sh` also has `leanchecker` look at
@@ -43,7 +45,9 @@ every proof again, since a proof can be built without the check of the kernel, a
 ## Tested, not proved
 
 That the Rust does what the definitions say. The tests compare all 256 steps, the pairs of colours nearest to the limits, and
-random luminances, and the range of random gradients with all their pixels. Every pair of 8-bit colours so near to a limit that `f64` could answer wrongly is among those compared.
+random luminances, and the range of random gradients with all their pixels. Whether two 8-bit colours reach a limit is
+tested for all pairs, with the integers of `verdict` worked out once more in the test: for each darker colour it tries the
+two lighter ones next to the limit, and the others follow from the order.
 
 ## Assumed
 
@@ -52,6 +56,7 @@ random luminances, and the range of random gradients with all their pixels. Ever
   need it: the Rust reads it from a table (`crates/kasane/src/srgb_steps.rs`).
 - That the definitions are those of the standard: read `ratio`, `straight`, `IsLinear` and `IsLuminance`. A wrong digit both
   here and in the Rust would agree; `crates/kasane/tests/independent.rs` compares the digits with other sources.
+- That `search` takes the steps of the loop in `LuminanceRange::of_srgb_gradient`: read both. No test compares the two.
 - The compiler of Lean, for the numbers in `test-vectors/reference.txt`.
 
 ## Not covered
