@@ -118,7 +118,7 @@ impl LuminanceRange {
     /// A lower bound of the contrast ratio between something of the luminance `front` and any colour of this background: 1 if
     /// `front` lies within the range, even if no colour has just that luminance. Also 1, the lowest, if `front` is NaN.
     /// For [`Self::of_colors`] the bound holds in `f64` too. For [`Self::of_srgb_gradient`] a pixel can be below it in the
-    /// last digits, which is not expected to change whether 3, 4.5 or 7 is reached.
+    /// last digits. In the gradients that were tried, if the bound of an 8-bit colour reaches 3, 4.5 or 7, every pixel does.
     ///
     /// `front` is one opaque colour of the screen, so its luminance is from 0 to 1. Translucent text has another colour at
     /// each place of the background: compare the two colours of each pixel instead.
