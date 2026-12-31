@@ -1,7 +1,7 @@
 # The colour calculation
 
 What every implementation of kasane computes. The Rust is the reference; `vectors/color.txt` holds values of its
-`f64` module.
+`f64` module, within their tolerance.
 
 ## Values
 
@@ -133,18 +133,12 @@ repository, are others: [its README](../../test-vectors/README.md) explains them
   is at a border of the gamut on such a hue, the last bits decide between two chromas far apart. The largest differences
   found there were 49 steps for blue (`l` 0.4514, `c` 0.31300265052579207, `h` 264.029) and 5 for nearly black colours
   (`l` up to 0.062). A change of 1e-6 in the chroma does the same in 64 bits.
-- A change of a formula, a constant or the rounding is a breaking change if it changes a packed colour or a bin, or moves
-  another number by more than the tolerance (1e-9 in 64-bit arithmetic). Smaller changes of the last digits are not, and
-  a version may make them. They are listed below.
-
-### Changes of the last digits
-
-- **After `3ce1dc3`, in 0.1.0**: the light of the 256 steps of a channel is the nearest number, instead of what `powf` gave
-  on the platform. The results of an 8-bit colour change in the last digits, on x86-64 Linux by at most 5.6e-16 in the
-  luminance and 9.5e-16 in OKLab in 64-bit arithmetic, and 4.8e-7 in OKLab in 32-bit arithmetic. In `vectors/color.txt`,
-  293 records would differ: hues by at most 7.4e-13 degrees, other numbers by at most 2.7e-15. It is not written again.
-  Packed colours, bins, and which pairs reach 3, 4.5 or 7 in 64-bit arithmetic are the same. In 32-bit arithmetic, fewer
-  pairs are wrong.
+- A change of a formula, a constant or the rounding is a breaking change if it changes a value that has to be exact, or
+  moves another number by more than the tolerance. Exact are packed colours and bins (but for the borders of the gamut in
+  the item above, where the last bits decide), the light of a step from `LinearRgb::from`, and in 64-bit arithmetic
+  whether two colours of the screen reach 3, 4.5 or 7. The tolerance is 1e-9 in 64-bit arithmetic. In 32-bit arithmetic
+  it is the limit that this file or a guide gives. The hue of a grey has none. Smaller changes, of the last digits, are not
+  breaking, and a version may make them. They are listed [below](#changes-of-the-last-digits).
 
 The values come from two places. `vectors/color.txt` is written by the Rust, so it shows that implementations agree, not that
 the formulas are right. `test-vectors/reference.txt` is written by the model of [formal/](../../formal/README.md), without the
@@ -156,3 +150,14 @@ of its luminance as its lightness; the contrasts that WCAG names; and hues of pi
 `tests/reference.rs` compares the luminance and the contrast with a model whose answers are proved
 ([formal/](../../formal/README.md)).
 `tests/properties.rs` tries what holds for every input, such as the way there and back, on random ones.
+
+### Changes of the last digits
+
+- **After `3ce1dc3`, in 0.1.0**: the light of the 256 steps of a channel is the nearest number, instead of what `powf` gave
+  on the platform. It is exact from now on. The results of an 8-bit colour change in the last digits, on x86-64 Linux by at
+  most 5.6e-16 in the luminance and 9.5e-16 in OKLab in 64-bit arithmetic, and 4.8e-7 in OKLab in 32-bit arithmetic, which
+  stays within its 1e-6. In `vectors/color.txt`, 293 records would differ: hues by at most 7.4e-13 degrees, but for those of
+  greys, by up to 8.6e-7 degrees; other numbers by at most 2.7e-15. It is not written again.
+  The same as before are the packed colours and bins of that file, all 16,777,216 colours after the way to linear light,
+  OKLab or OKLCH and back, and which pairs reach 3, 4.5 or 7 in 64-bit arithmetic. In 32-bit arithmetic, fewer pairs are
+  wrong.
