@@ -9,12 +9,11 @@ use kasane::{
 use proptest::prelude::*;
 use std::collections::HashSet;
 
+mod limits;
+use limits::limit;
+
 const REFERENCE: &str = include_str!("../../../test-vectors/reference.txt");
 const LIMITS: [f64; 3] = [LARGE_TEXT_AA, TEXT_AA, TEXT_AAA];
-/// The largest difference allowed for the linear light of a step. Measured on x86-64 Linux: 4.5e-16 (step 244), about four
-/// roundings, since the power makes the error of its argument 2.4 times as large. The value of the file is rounded to `f64`
-/// too, so the light itself is off by at most 5.6e-16.
-const LIGHT_ERROR: f64 = 5e-16;
 
 fn records(kind: &str, count: usize) -> Vec<Vec<&'static str>> {
     let rows = REFERENCE.lines().map(|line| line.split(' ').collect::<Vec<_>>());
@@ -34,6 +33,10 @@ fn light(c: Srgb8) -> f64 {
 /// `low_bounds` in `formal/KasaneFormal/Srgb.lean`: the light lies between the number of the file and the next one of 30
 /// decimals. The function is near to it. The table in `src/srgb_steps.rs` has the nearest number of its type: both ends are
 /// rounded to it, a tie to the even one, and so is all that lies between them.
+///
+/// The largest difference of the function was 4.5e-16 on x86-64 Linux (step 244), about four roundings, since the power makes
+/// the error of its argument 2.4 times as large. The value of the file is rounded to `f64` too, so the light itself is off by
+/// at most 5.6e-16.
 #[test]
 fn the_light_of_each_step() {
     for (step, row) in records("light", 256).iter().enumerate() {
@@ -41,7 +44,7 @@ fn the_light_of_each_step() {
         let want: f64 = row[1].parse().unwrap();
         let step = u8::try_from(step).unwrap();
         let got = srgb_to_linear(f64::from(step) / 255.0);
-        assert!((got - want).abs() <= LIGHT_ERROR, "{step}: {got} {want}");
+        assert!((got - want).abs() <= limit("curve-f64"), "{step}: {got} {want}");
         let next = row[1].replace('.', "").parse::<u128>().unwrap() + 1;
         // The light of 0 and of 255 is just 0 and 1
         let ends = [row[1].to_owned(), format!("{next}e-30")];
@@ -72,7 +75,10 @@ fn each_step_and_back() {
         let want: f64 = row[1].parse().unwrap();
         let (light, single) = (LinearRgb::from(grey(step)), single::LinearRgb::from(grey(step)));
         for got in [single.g, single::srgb_to_linear(f32::from(step) / 255.0)] {
-            assert!((f64::from(got) - want).abs() < 1e-6, "{step}: {got} {want}");
+            assert!(
+                (f64::from(got) - want).abs() < limit("curve-f32"),
+                "{step}: {got} {want}"
+            );
         }
         assert_eq!([light.to_srgb8(), single.to_srgb8()], [grey(step); 2]);
     }
@@ -117,7 +123,7 @@ fn whether_a_pair_reaches_a_limit() {
 /// in the order of the luminance. A ratio of rounded numbers never falls when the lighter one rises, as IEEE 754 rounds. So
 /// the lowest of them answers for all of them, and the highest of the others for the others.
 ///
-/// A pair that does not reach a limit does not reach it either when one of its luminances is off by `OUTSIDE`, the most that
+/// A pair that does not reach a limit does not reach it either when one of its luminances is off by the most that
 /// `tests/wcag22.rs` allows a pixel to be outside `LuminanceRange::of_srgb_gradient`. So if the worst contrast of a colour of
 /// the screen on that range reaches a limit, the contrast with each such pixel does.
 #[test]
@@ -126,7 +132,7 @@ fn every_pair_of_colours() {
     // The light of each step in units of 1e-30, rounded down. The luminance is `low` to `low + WIDTH`, in units of 1e-34
     const WIDTH: u128 = 10_000;
     const FLARE: u128 = 500 * 10_u128.pow(30);
-    const OUTSIDE: f64 = 1e-15;
+    let outside = limit("gradient");
     let steps: Vec<u128> = records("light", 256)
         .iter()
         .map(|row| {
@@ -141,11 +147,12 @@ fn every_pair_of_colours() {
     };
     let mut colours: Vec<u32> = (0..1 << 24).collect();
     colours.sort_unstable_by_key(|&c| low(c));
+    let luminance_limit = limit("luminance-f64");
     let lights: Vec<f64> = colours.iter().map(|&c| light(Srgb8::from_argb(c))).collect();
     for (&c, l) in colours.iter().zip(&lights) {
         #[expect(clippy::cast_precision_loss, reason = "the nearest f64 is meant")]
         let want = low(c) as f64 / 1e34;
-        assert!((l - want).abs() < 1e-15, "{c:06x}: {l} {want}");
+        assert!((l - want).abs() < luminance_limit, "{c:06x}: {l} {want}");
     }
     let mut lowest_from = lights.clone();
     for i in (1..lights.len()).rev() {
@@ -165,7 +172,7 @@ fn every_pair_of_colours() {
                 !reaches(low(colours[from - 1]) + WIDTH, low(dark)),
                 "{limit}: the model cannot tell"
             );
-            for (up, down) in [(OUTSIDE, 0.0), (0.0, OUTSIDE)] {
+            for (up, down) in [(outside, 0.0), (0.0, outside)] {
                 let ratio = Luminance(highest + up).contrast_ratio(Luminance(l - down));
                 assert!(ratio < limit, "{limit}: {dark:06x}");
             }

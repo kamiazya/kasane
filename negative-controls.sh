@@ -17,6 +17,7 @@ cpu_controls=(
     "screen-decode-end|$C/lib.rs|s/v <= 0.04045/v <= 0.0406/|kasane|independent|the_transfer_of_srgb"
     "screen-decode-table|$C/srgb_steps.rs|s/0.21586050011389915,/0.21586050011389918,/|kasane|independent|every_step_of_a_channel_is_decoded_to_the_nearest_number"
     "screen-decode-table-f32|$C/srgb_steps.rs|s/0.2158605,/0.21586052,/|kasane|independent|every_step_of_a_channel_is_decoded_to_the_nearest_number"
+    "accuracy-limit|docs/reference/accuracy.md|s/3e-7/3e-8/|kasane|exhaustive|every_colour_of_the_screen"
     "screen-encode-power|$C/lib.rs|s,powf(1.0 / 2.4),powf(1.0 / 2.41),|kasane|independent|the_transfer_of_srgb"
     "screen-encode-round|$C/lib.rs|s/\* 255.0 + 0.5)/* 255.0)/|kasane|vectors|a_grid_of_oklch colors_to_oklch_and_luminance oklch_to_colors"
     "screen-encode-end|$C/lib.rs|s/v <= 0.0031308/v <= 0.0031309/|kasane|independent|the_transfer_of_srgb"
@@ -81,7 +82,7 @@ logs=target/negative/logs
 export CARGO_TARGET_DIR="$PWD/target/negative/build"
 rm -rf "$copy" "$logs"
 mkdir -p "$copy" "$logs"
-cp -r Cargo.toml Cargo.lock crates test-vectors "$copy/"
+cp -r Cargo.toml Cargo.lock crates docs test-vectors "$copy/"
 
 failed=0
 miss() {

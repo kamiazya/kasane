@@ -36,6 +36,8 @@ as a WESL package, it has one small one (`wesl-core`).
 - [The crate](crates/kasane/README.md): examples, hues, `f32` or `f64`, and shaders.
 - [The calculation](crates/kasane/SPEC.md): every formula, its rounding, its tolerance, and what a NaN gives; with
   [values](crates/kasane/vectors/color.txt) for other implementations.
+- [How exact the numbers are](docs/reference/accuracy.md): the largest differences, what they are measured against, and which
+  answers have no error.
 - [Test vectors](test-vectors/README.md) for the linear light and the contrast, to copy into a project of your own.
 - [Check a luminance or a contrast ratio yourself](docs/how-to-guides/check-contrast.md): by hand, in another language, or down
   to the proofs.
