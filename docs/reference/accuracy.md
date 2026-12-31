@@ -4,8 +4,9 @@ You use a number from kasane and want to know how close it is, to what, and for 
 main comparisons. [The calculation](../../crates/kasane/SPEC.md) has the formulas, other tolerances, and the limits of the
 functions for shaders.
 
-**The numbers are those that the tests of this version allow, not a promise for later versions.** The last digits may change:
-[what counts as a breaking change](../../crates/kasane/SPEC.md#vectors) is a difference of more than 1e-9 in `f64`.
+The numbers are those that the tests of this version allow. **In `f64` the last digits may change in a later version**: only a
+difference of more than 1e-9 [counts as a breaking change](../../crates/kasane/SPEC.md#vectors). In `f32` the limits below hold
+for later versions too, and so do the answers without an error.
 
 The Rust itself is not proved. Some rows compare it with a [model whose bounds are proved](../../formal/README.md).
 
