@@ -369,6 +369,6 @@ precision!(
     f32
 );
 precision!(
-    /// In `f64`, the reference: the shared vectors are its values.
+    /// In `f64`, the reference: the shared vectors are its values, within their tolerance.
     f64
 );

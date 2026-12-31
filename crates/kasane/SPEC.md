@@ -43,7 +43,7 @@ A hue is an angle, not a colour of its own:
 5. **Relative luminance and contrast**: those of WCAG 2.2, from linear values: `0.2126 r + 0.7152 g + 0.0722 b`, and
    `(lighter + 0.05) / (darker + 0.05)`. Whether two colours of the screen reach 3, 4.5 or 7 is right in 64 bits for every
    pair, by a search through all colours and an estimate of the rounding by hand (run on x86-64 and ARM Linux). In 32
-   bits it is wrong for one pair in 31 million (3), 47 million (4.5) or 141 million (7), all with a ratio within 2e-6 of
+   bits it is wrong for one pair in 31 million (3), 47 million (4.5) or 142 million (7), all with a ratio within 2e-6 of
    the limit: decide in 64 bits.
    [How to check a ratio yourself](../../docs/how-to-guides/check-contrast.md).
 6. **Distance in OKLab**: the root of the sum of the squares of the three differences.
@@ -111,7 +111,8 @@ the `f64` of this crate on a GPU, so with the source of the vectors.
 ## Vectors
 
 `vectors/color.txt` has one record a line, separated by spaces. `#` starts a comment. Write it again with
-`cargo run --release -p kasane --example vectors`. The records of `test-vectors/reference.txt`, at the root of the
+`cargo run --release -p kasane --example vectors`; its last digits then differ from the recorded ones, which are older
+than the rounding of the 256 steps to the nearest number. The records of `test-vectors/reference.txt`, at the root of the
 repository, are others: [its README](../../test-vectors/README.md) explains them, and `formal/generate.sh` writes it.
 
 | Record | Fields |
@@ -132,7 +133,8 @@ repository, are others: [its README](../../test-vectors/README.md) explains them
   is at a border of the gamut on such a hue, the last bits decide between two chromas far apart. The largest differences
   found there were 49 steps for blue (`l` 0.4514, `c` 0.31300265052579207, `h` 264.029) and 5 for nearly black colours
   (`l` up to 0.062). A change of 1e-6 in the chroma does the same in 64 bits.
-- A change of a formula, a constant or the rounding changes the vectors, and is a breaking change.
+- A change of a formula, a constant or the rounding is a breaking change if it changes a packed colour or a bin, or moves
+  another number by more than the tolerance. Smaller changes of the last digits are not, and a version may make them.
 
 The values come from two places. `vectors/color.txt` is written by the Rust, so it shows that implementations agree, not that
 the formulas are right. `test-vectors/reference.txt` is written by the model of [formal/](../../formal/README.md), without the
