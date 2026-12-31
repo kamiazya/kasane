@@ -111,8 +111,8 @@ the `f64` of this crate on a GPU, so with the source of the vectors.
 ## Vectors
 
 `vectors/color.txt` has one record a line, separated by spaces. `#` starts a comment. Write it again with
-`cargo run --release -p kasane --example vectors`; its last digits then differ from the recorded ones, which are older
-than the rounding of the 256 steps to the nearest number. The records of `test-vectors/reference.txt`, at the root of the
+`cargo run --release -p kasane --example vectors`; [some last digits](#changes-of-the-last-digits) then differ from the
+recorded ones. The records of `test-vectors/reference.txt`, at the root of the
 repository, are others: [its README](../../test-vectors/README.md) explains them, and `formal/generate.sh` writes it.
 
 | Record | Fields |
@@ -134,7 +134,17 @@ repository, are others: [its README](../../test-vectors/README.md) explains them
   found there were 49 steps for blue (`l` 0.4514, `c` 0.31300265052579207, `h` 264.029) and 5 for nearly black colours
   (`l` up to 0.062). A change of 1e-6 in the chroma does the same in 64 bits.
 - A change of a formula, a constant or the rounding is a breaking change if it changes a packed colour or a bin, or moves
-  another number by more than the tolerance. Smaller changes of the last digits are not, and a version may make them.
+  another number by more than the tolerance (1e-9 in 64-bit arithmetic). Smaller changes of the last digits are not, and
+  a version may make them. They are listed below.
+
+### Changes of the last digits
+
+- **After `3ce1dc3`, in 0.1.0**: the light of the 256 steps of a channel is the nearest number, instead of what `powf` gave
+  on the platform. The results of an 8-bit colour change in the last digits, on x86-64 Linux by at most 5.6e-16 in the
+  luminance and 9.5e-16 in OKLab in 64-bit arithmetic, and 4.8e-7 in OKLab in 32-bit arithmetic. In `vectors/color.txt`,
+  293 records would differ: hues by at most 7.4e-13 degrees, other numbers by at most 2.7e-15. It is not written again.
+  Packed colours, bins, and which pairs reach 3, 4.5 or 7 in 64-bit arithmetic are the same. In 32-bit arithmetic, fewer
+  pairs are wrong.
 
 The values come from two places. `vectors/color.txt` is written by the Rust, so it shows that implementations agree, not that
 the formulas are right. `test-vectors/reference.txt` is written by the model of [formal/](../../formal/README.md), without the
