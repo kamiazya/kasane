@@ -1,4 +1,5 @@
 import KasaneFormal.Curve
+import KasaneFormal.Srgb
 /-!
 The luminances of a gradient between two colours that is interpolated in the encoded values and then rounded: what
 `LuminanceRange::of_srgb_gradient` promises, in exact arithmetic (`crates/kasane/src/wcag22.rs`).
@@ -24,12 +25,38 @@ structure Encoded (α : Type) where
 def Encoded.IsLight (c : Encoded α) (l : α) : Prop :=
   ∃ x y z : α, IsCurve c.r x ∧ IsCurve c.g y ∧ IsCurve c.b z ∧ l = 2126 / 10000 * x + 7152 / 10000 * y + 722 / 10000 * z
 
+/-- For a step of 8 bits, the curve is the light of `Srgb.lean`. -/
+theorem IsLinear.isCurve {v : Nat} {y : α} (h : IsLinear v y) : IsCurve ((v : α) / 255) y := by
+  unfold IsLinear at h
+  split at h
+  · have := cast_le (α := α) (show v ≤ 10 by simp_all [straight]; omega)
+    have : ((10 : Nat) : α) = 10 := Semiring.natCast_eq_ofNat _
+    constructor <;> intro <;> grind [knee]
+  · have := cast_le (α := α) (show 11 ≤ v by simp_all [straight]; omega)
+    have : ((11 : Nat) : α) = 11 := Semiring.natCast_eq_ofNat _
+    constructor <;> intro <;> grind [knee, base]
+
+/-- **For a colour of the screen, `IsLight` is the relative luminance of `Srgb.lean`**, which the
+Rust is tested against. -/
+theorem IsLuminance.isLight {r g b : Nat} {l : α} (h : IsLuminance r g b l) :
+    Encoded.IsLight ⟨(r : α) / 255, (g : α) / 255, (b : α) / 255⟩ l := by
+  obtain ⟨x, y, z, hx, hy, hz, e⟩ := h
+  exact ⟨x, y, z, hx.isCurve, hy.isCurve, hz.isCurve, e⟩
+
 /-- The gradient from `a` to `b` at `t`, with every channel moved by `shift` -/
 def mix (a b : Encoded α) (shift t : α) : Encoded α :=
   ⟨a.r + (b.r - a.r) * t + shift, a.g + (b.g - a.g) * t + shift, a.b + (b.b - a.b) * t + shift⟩
 
 /-- No channel of `c` is larger than that of `d`. -/
 def Below (c d : Encoded α) : Prop := c.r ≤ d.r ∧ c.g ≤ d.g ∧ c.b ≤ d.b
+
+/-- What the theorems below ask of a pixel: each channel is within `half` of the gradient at `t`, as when it is rounded to the
+nearest step and `half` is half a step. -/
+theorem near_iff {a b c : Encoded α} {half t : α} : Below (mix a b (-half) t) c ∧ Below c (mix a b half t) ↔
+    (a.r + (b.r - a.r) * t - half ≤ c.r ∧ c.r ≤ a.r + (b.r - a.r) * t + half) ∧
+    (a.g + (b.g - a.g) * t - half ≤ c.g ∧ c.g ≤ a.g + (b.g - a.g) * t + half) ∧
+    (a.b + (b.b - a.b) * t - half ≤ c.b ∧ c.b ≤ a.b + (b.b - a.b) * t + half) := by
+  simp only [Below, mix]; grind
 
 theorem channel_le {a b c t x y z : α} (h0 : 0 ≤ t) (h1 : t ≤ 1) (hc : c ≤ a + (b - a) * t) (ha : IsCurve a x)
     (hb : IsCurve b y) (h : IsCurve c z) : z ≤ (1 - t) * x + t * y + gap := by

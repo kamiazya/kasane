@@ -35,6 +35,8 @@ highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio 
   is all that is missing. The search is proved for exact numbers. Rounded pixels also lie between the channels of the two ends
   (`light_mono`). `range_contains` has all four bounds, as the Rust puts them together. `darkest` asks for a luminance at every
   place of the gradient: the real numbers have it, the rational numbers mostly do not.
+- For colours of 8 bits a channel, the luminance in these proofs about gradients is the same as `IsLuminance`, which the Rust
+  is tested against (`IsLuminance.isLight`). `near_iff` says what they ask of a pixel, channel by channel.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
 ([Axioms.lean](Axioms.lean) looks at every declaration). There is no dependency. `check.sh` also has `leanchecker` look at
@@ -51,6 +53,7 @@ random luminances, and the range of random gradients with all their pixels. Ever
 - That `powf` is as exact elsewhere as on the x86-64 and ARM Linux of the CI, where the tests run.
 - That the definitions are those of the standard: read `ratio`, `straight`, `IsLinear` and `IsLuminance`. A wrong digit both
   here and in the Rust would agree; `crates/kasane/tests/independent.rs` compares the digits with other sources.
+- That `search` takes the steps of the loop in `LuminanceRange::of_srgb_gradient`: read both. No test compares the two.
 - The compiler of Lean, for the numbers in `test-vectors/reference.txt`.
 
 ## Not covered
