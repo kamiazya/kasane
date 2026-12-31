@@ -37,8 +37,8 @@ highest ratio: from 0 to 1). `Luminance` can hold any number; below 0 the ratio 
   place of the gradient: the real numbers have it, the rational numbers mostly do not.
 
 The proofs use the axioms of Lean's own logic (`propext`, `Classical.choice`, `Quot.sound`) and nothing else
-([Axioms.lean](KasaneFormal/Axioms.lean)). There is no dependency. `check.sh` also has `leanchecker` look at every proof
-again, since a proof can be built without the check of the kernel, and shows no axiom for it.
+([Axioms.lean](Axioms.lean) looks at every declaration). There is no dependency. `check.sh` also has `leanchecker` look at
+every proof again, since a proof can be built without the check of the kernel, and shows no axiom for it.
 
 ## Tested, not proved
 
